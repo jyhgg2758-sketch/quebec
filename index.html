@@ -1,560 +1,188 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>全球到位速递 (DaoWei Express) - 全球及北美加美跨境物流与城市分站矩阵</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- FontAwesome 图标库 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
-        .buttons-section { max-width: 1280px; margin: 40px auto; padding: 20px; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-        .buttons-container { width: 100%; }
-        .buttons-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #f97316; padding-bottom: 10px; }
-        .buttons-header h3 { font-size: 18px; font-weight: bold; color: #1e293b; }
-        .badge { background: #ffedd5; color: #c2410c; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .search-box { width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 20px; transition: all 0.3s; }
-        .search-box:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1); }
-        .grid-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 5px; }
-        .btn-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 10px; text-align: center; border-radius: 8px; font-size: 12px; color: #334155; text-decoration: none; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
-        .btn-item:hover { background: #f97316; color: white; border-color: #f97316; transform: translateY(-1px); }
-        .train-row { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1.5fr 1.5fr; gap: 10px; align-items: center; background: rgba(30, 41, 59, 0.7); padding: 10px 15px; border-radius: 8px; border: 1px solid rgba(51, 65, 85, 0.5); font-size: 13px; color: white; }
-        .truck-id { font-weight: bold; color: #fb923c; font-family: monospace; }
-        .route-path { font-weight: 600; }
-        .freq-tag { background: rgba(249, 115, 22, 0.2); color: #fb923c; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
-        .status-running { color: #4ade80; font-weight: 600; }
-    </style>
-</head>
-<body class="bg-gray-50 text-gray-900 font-sans antialiased">
-
-    <!-- 顶部滚动公告栏 -->
-    <div class="bg-amber-600 text-white text-xs font-semibold py-2 px-4 text-center tracking-wide flex items-center justify-center space-x-2">
-        <i class="fa-solid fa-bullhorn"></i>
-        <span><strong>到位速递公告：</strong> 温哥华 多伦多 及美国全境 同城急送限时特惠，加美跨境清关转运专线全场 8.5 折！</span>
-    </div>
-
-    <!-- 导航栏 -->
-    <header class="sticky top-0 z-50 glass-header border-b border-gray-100 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-gradient-to-tr from-amber-600 to-orange-600 text-white p-2.5 rounded-2xl shadow-lg">
-                    <i class="fa-solid fa-truck-fast text-xl"></i>
-                </div>
-                <div>
-                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">到位速递</span>
-                    <span class="block text-xs font-medium text-gray-500">DaoWei Express · 全球 10 万城市与加美跨境网络</span>
-                </div>
-            </div>
-                    
-            <!-- 中间调度提醒 -->
-            <div class="hidden xl:flex items-center space-x-2 bg-orange-50 border border-orange-100 px-4 py-2 rounded-full text-xs font-semibold text-orange-600 shadow-inner">
-                <span class="w-2 h-2 rounded-full bg-orange-600 animate-ping"></span>
-                <span>全球实时调度中：<span id="ticker-route" class="underline">加载中...</span></span>
-                <span id="ticker-countdown" class="bg-orange-600 text-white px-2 py-0.5 rounded-full text-[10px]">10s</span>
-            </div>
-
-            <!-- 右侧功能按钮区（已预留【邮寄须知】与【联系我们】位置） -->
-            <div class="flex items-center space-x-2 sm:space-x-3">
-                <!-- 邮寄须知链接（可按需修改 href 指向您的具体页面，如 shipping-guide.html） -->
-                <a href="shipping-guide.html" class="text-gray-700 hover:text-orange-600 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center">
-                    <i class="fa-solid fa-book-open mr-1 text-orange-600"></i> 邮寄须知
-                </a>
-
-                <!-- 联系我们链接（可指向 contact.html，或直接唤起在线客服） -->
-                <a href="contact.html" class="text-gray-700 hover:text-orange-600 px-3 py-2 rounded-xl text-xs font-bold transition hidden sm:flex items-center">
-                    <i class="fa-solid id-card mr-1 text-orange-600"></i> 联系我们
-                </a>
-
-                <!-- 运费估算按钮 -->
-                <button onclick="openEstimatorModal()" class="bg-gray-900 hover:bg-orange-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-md flex items-center cursor-pointer">
-                    <i class="fa-solid fa-calculator mr-1"></i> 运费估算
-                </button>
-
-                <!-- 在线客服按钮 -->
-                <a href="https://tawk.to/chat/61d24aa080b2296cfdd4bcf7/1foen70rk" target="_blank" class="bg-orange-600 hover:bg-orange-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-md flex items-center">
-                    <i class="fa-solid fa-headset mr-1"></i> 客服
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- 英雄区 (Hero Section) -->
-    <section class="relative bg-gray-900 text-white py-24 overflow-hidden">
-        <div class="absolute inset-0 opacity-45">
-            <img id="hero-bg-img" src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1920&q=80" alt="DaoWei Logistics Hub" class="w-full h-full object-cover transition-all duration-1000">
-        </div>
-        <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/60 to-transparent"></div>
-        
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <span id="hero-badge" class="inline-block bg-orange-600 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest mb-4 shadow-lg">加美跨境与全球华人首选物流清关专家</span>
-            <h1 id="hero-title" class="text-4xl sm:text-6xl font-black tracking-tight mb-4 drop-shadow-lg">让每一次跨国与同城交付准时到位</h1>
-            <p id="hero-desc" class="max-w-2xl mx-auto text-lg text-gray-200 mb-8 font-light">连接北美加美全境及全球 城市网点，专为海外华人、留学生与跨境电商提供安全、快捷的清关转运与货运服务。</p>
-
-            <!-- 搜索与筛选面板 -->
-            <div class="max-w-4xl mx-auto bg-white p-4 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3 text-gray-800">
-                <div class="flex-1 flex items-center px-4 py-3 bg-gray-50 rounded-xl border border-gray-100">
-                    <i class="fa-solid fa-location-dot text-orange-600 mr-3"></i>
-                    <select id="filter-zone" onchange="filterServices()" class="w-full bg-transparent outline-none text-sm font-semibold cursor-pointer">
-                        <option value="">全球网点及加美全境</option>
-                    </select>
-                </div>
-                <div class="flex-1 flex items-center px-4 py-3 bg-gray-50 rounded-xl border border-gray-100">
-                    <i class="fa-solid fa-box-open text-orange-600 mr-3"></i>
-                    <select id="filter-category" onchange="filterServices()" class="w-full bg-transparent outline-none text-sm font-semibold cursor-pointer">
-                        <option value="">所有服务分类</option>
-                        <option value="同城快递">同城快递与急送</option>
-                        <option value="留学生搬家">留学生行李寄存搬家</option>
-                        <option value="国际转运">加美跨境与回国海空运</option>
-                        <option value="商业B2B">商业大宗与清关配送</option>
-                        <option value="机场接送">机场接送与行李随行</option>
-                    </select>
-                </div>
-                <button onclick="filterServices()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold px-8 py-3 rounded-xl transition flex items-center justify-center shadow-md cursor-pointer">
-                    <i class="fa-solid fa-magnifying-glass mr-2"></i> 检索全球网点
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- 车站/班次大屏动态监控专区 -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-        <div class="bg-slate-900 rounded-2xl p-6 shadow-xl border border-slate-800">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-white font-bold text-lg flex items-center"><i class="fa-solid fa-truck-fast text-orange-500 mr-2"></i> 加美跨境与同城干线车</h3>
-                <span class="text-xs text-slate-400">海关清关顺利 🟢</span>
-            </div>
-            <div id="board-rows" class="space-y-2"></div>
-        </div>
-    </section>
-
-    <!-- 主体产品/服务网格区 -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
-            <div>
-                <h2 class="text-2xl font-bold tracking-tight">全球 物流专线与服务网络</h2>
-                <p class="text-sm text-gray-500">当前符合条件的路线共 <span id="service-count" class="font-semibold text-orange-600">100000</span> 项（每页显示 200 项，共 <span id="total-pages-label" class="font-semibold text-orange-600">500</span> 页）</p>
-            </div>
-            
-            <!-- 运单号追踪快捷栏 -->
-            <div class="flex items-center space-x-3 bg-white border border-gray-200 rounded-2xl p-2 shadow-sm">
-                <i class="fa-solid fa-barcode text-orange-600 ml-2"></i>
-                <input type="text" id="quick-track-input" placeholder="输入运单号 (例: DW8888)" class="text-xs outline-none bg-gray-50 px-3 py-2 rounded-lg border border-gray-100 w-40">
-                <button onclick="simulateTracking()" class="bg-gray-900 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-orange-600 transition cursor-pointer">运单追踪</button>
-            </div>
-        </div>
-
-        <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
-        <div id="pagination-container" class="flex flex-wrap justify-center items-center gap-1.5 mt-12"></div>
-    </main>
-
-    <!-- ==================== 底部：保留的 3299 个原始链接区域 ==================== -->
-    <div class="buttons-section" id="buttons-area">
+<!DOCTYPE html><html lang="zh-CN"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <!-- 动态SEO标签：全品类全球覆盖 -->    <title id="page-title">到位速递 - 全球回国行李、二手设备、医疗器械与实验室器械寄中国服务中心</title>    <meta id="page-keywords" name="keywords" content="回国行李寄中国, 留学生行李海运空运, 国外二手设备回国清关, 医疗器械寄回中国, 实验室仪器海运双清, 精密仪器木箱包装">    <meta id="page-desc" name="description" content="到位速递专业提供全球80个国家及全境城市回国行李、二手设备、医疗器械与实验室器械寄回中国门到门服务。涵盖私人物品海运拼箱、工业二手设备拆装报关、医疗与科研仪器专业防震木箱定制及合规双清包税。">    <!-- Tailwind CSS CDN -->    <script src="https://cdn.tailwindcss.com"></script>    <style>        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif; }        .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }        .buttons-section { background: #1a0507; padding: 60px 20px; margin-top: 50px; color: #fff; }        .buttons-container { max-width: 1200px; margin: 0 auto; }        .buttons-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }        .buttons-header h3 { font-size: 20px; font-weight: bold; color: #f8fafc; }        .badge { background: #dc2626; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }        .search-box { width: 100%; padding: 12px 16px; background: #2d060a; border: 1px solid #7f1d1d; border-radius: 12px; color: #fff; font-size: 14px; outline: none; margin-bottom: 20px; }        .grid-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; max-height: 350px; overflow-y: auto; padding-right: 5px; }        .btn-item { background: #3f1116; color: #fca5a5; padding: 8px 10px; border-radius: 8px; font-size: 11px; text-decoration: none; text-align: center; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }        .btn-item:hover { background: #dc2626; color: #fff; transform: translateY(-2px); }    </style></head><body class="bg-gray-50 text-gray-800 antialiased">
+    <!-- 顶端网页信息头 (Top Announcement Bar) -->    <div class="bg-gradient-to-r from-gray-950 via-red-950 to-gray-950 text-gray-300 text-xs py-2 px-4 border-b border-red-900/40 relative z-50">        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">            <div class="flex items-center space-x-2 text-center sm:text-left">                <span class="bg-red-600 text-white font-bold px-2 py-0.5 rounded text-[10px] tracking-wide uppercase animate-pulse">全球通知</span>                <span class="text-gray-200">🚀 <strong>到位速递 / 到位国际</strong>：全球80国行李、二手设备、医疗与实验室器械海运空运火热开班！</span>            </div>            <div class="flex items-center space-x-4 text-[11px]">                <span class="hidden md:inline">🇨🇦 蒙特利尔：<strong class="text-white">+1 (438) 228-7888</strong></span>                <span class="hidden lg:inline">🇺🇸 纽约：<strong class="text-white">+1 (917) 621-0118</strong></span>                <span>💬 微信客服：<strong class="text-red-400 font-bold">fundes</strong></span>            </div>        </div>    </div>
+    <!-- Navigation Bar -->    <header class="sticky top-0 z-40 glass-header border-b border-gray-200 shadow-sm">        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">            <div class="flex items-center space-x-3 cursor-pointer" onclick="goToHome()">                <div class="bg-red-600 text-white p-2.5 rounded-2xl shadow-md font-black">                    到位速遞                </div>                <div>                    <span id="nav-brand-title" class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-red-600 to-rose-700 bg-clip-text text-transparent">Daowei Express Global</span>                    <span class="block text-xs font-medium text-gray-500">全球80国行李、二手设备、医疗与实验室仪器寄中国服务中心</span>                </div>            </div>                                    <!-- 国家与城市联动下拉框 -->            <div class="flex items-center space-x-2">                <span class="text-xs text-gray-500 font-semibold hidden md:inline">全球发货国家:</span>                <select id="global-city-switcher" onchange="switchCity(this.value)" class="bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-xl outline-none cursor-pointer shadow-sm">                    <option value="usa">🇺🇸 美国 (USA)</option>                    <option value="canada">🇨🇦 加拿大 (Canada)</option>                    <option value="uk">🇬🇧 英国 (UK)</option>                    <option value="germany">🇩🇪 德国 (Germany)</option>                    <option value="japan">🇯🇵 日本 (Japan)</option>                </select>
+                <select id="sub-city-switcher" onchange="switchSubCity(this.value)" class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl outline-none cursor-pointer shadow-sm hidden sm:block">                    <option value="ALL">全境所有城市与发货点</option>                </select>            </div>
+            <div class="hidden lg:flex items-center space-x-4">                <span id="header-country-tag" class="text-xs bg-red-50 text-red-700 px-3 py-1.5 rounded-lg font-bold border border-red-100">🇺🇸 美国全品类寄中国通道</span>            </div>        </div>    </header>
+    <!-- Dynamic Content Area -->    <div id="app-container">        <!-- Hero Section -->        <section id="hero-section" class="relative bg-gray-900 text-white py-20 overflow-hidden">            <div class="absolute inset-0 opacity-45">                <img id="hero-bg-img" src="https://images.pexels.com/photos/3825527/pexels-photo-3825527.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="全球行李与设备寄回中国" class="w-full h-full object-cover transition-all duration-1000">            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/60 to-transparent"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">                <span id="hero-badge" class="inline-block bg-red-600 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest mb-4 shadow-lg">全球80国行李、二手设备、医疗与实验室仪器回国红色专线</span>                <h1 id="hero-title" class="text-3xl sm:text-5xl font-black tracking-tight mb-4 drop-shadow-lg">将海外行李、二手设备与科研器械安全合规寄回中国</h1>                <p id="hero-desc" class="max-w-2xl mx-auto text-base sm:text-lg text-gray-200 mb-8 font-light">专业承运留学生/移民回国行李拼箱、工业与商业二手设备、高端医疗器械及高校实验室生化分析仪器。提供海外上门提货、专业木箱打包、海关正规申报与国内派送到门服务。</p>                                                    <!-- Search Bar -->                <div class="max-w-4xl mx-auto bg-white p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3 text-gray-800">                    <div class="flex-1 flex items-center px-4 py-3 bg-gray-50 rounded-xl border border-gray-100">                        <span class="text-red-600 mr-3 font-bold">📍</span>                        <span id="search-city-label" class="text-sm font-bold text-gray-700">当前发货国家全境覆盖</span>                    </div>
+                    <div class="flex-1 flex items-center px-4 py-3 bg-gray-50 rounded-xl border border-gray-100">                        <span class="text-red-600 mr-3 font-bold">📦</span>                        <select id="filter-type" onchange="filterProperties()" class="w-full bg-transparent outline-none text-sm font-semibold cursor-pointer">                            <option value="">所有回国寄送分类项目（全部品类）</option>                            <option value="回国行李与私人物品托运 (箱子/家具)">回国行李与私人物品托运 (箱子/家具)</option>                            <option value="工业与商用二手设备回国 (机械/电子)">工业与商用二手设备回国 (机械/电子)</option>                            <option value="高端医疗仪器与手术器械 (CT/显微镜)">高端医疗仪器与手术器械 (CT/显微镜)</option>                            <option value="高校与科研实验室器械 (PCR/离心机)">高校与科研实验室器械 (PCR/离心机)</option>                        </select>                    </div>                    <button onclick="filterProperties()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-3 rounded-xl transition flex items-center justify-center shadow-md cursor-pointer">                        🔍 查找寄送方案                    </button>                </div>            </div>        </section>
+        <!-- 80国直观点击导航栏 -->        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm space-y-4">                <div>                    <div class="text-xs font-bold text-gray-800 mb-2">🌍 全球80个发货国家（点击切换国家）：</div>                    <div id="country-buttons-box" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1"></div>                </div>                <div class="border-t border-gray-100 pt-3">                    <div id="city-buttons-title" class="text-xs font-bold text-gray-800 mb-2">⚓ 当前国家覆盖主要城市与站点：</div>                    <div id="city-buttons-box" class="flex flex-wrap gap-1.5"></div>                </div>            </div>        </section>
+        <!-- Main Content Area -->        <main id="main-content-area" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">            <div id="list-view-box">                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-2">                    <div>                        <h2 id="section-heading" class="text-2xl font-bold tracking-tight">美国行李、二手设备与医疗实验室器械回国专线网点</h2>                        <p class="text-sm text-gray-500">本国已开通 <span id="property-count" class="font-semibold text-red-600">3299000</span> 个全球寄回专线站点（每页展示200个，共计 <span id="total-pages-label" class="font-semibold text-red-600">16495</span> 页）</p>                    </div>                    <div class="text-sm text-gray-500">                        服务保障: <span class="text-red-600 font-semibold">✓ 行李海运拼箱 · 二手设备清关 · 医疗实验室器械木箱</span>                    </div>                </div>
+                <!-- Properties Grid (产品卡片展示区) -->                <div id="properties-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+                <!-- Pagination -->                <div id="pagination-container" class="flex flex-wrap justify-center items-center gap-1.5 mt-12"></div>            </div>
+            <!-- Detail View -->            <div id="detail-view-box" style="display: none;"></div>        </main>
+        <!-- 📞 联系我们与在线客服专区 -->        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-16">            <div class="bg-gradient-to-br from-red-900 via-rose-900 to-gray-900 rounded-3xl p-8 sm:p-12 text-white shadow-2xl border border-red-800">                <div class="text-center max-w-3xl mx-auto mb-10">                    <span class="bg-red-600 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest shadow-md">24/7 Professional Support</span>                    <h2 class="text-3xl sm:text-4xl font-black mt-3 mb-4">联系我们与专属在线客服</h2>                    <p class="text-red-200 text-sm">无论您是回国行李托运、购买国外二手设备、还是运送医疗器械与实验室科研器械，我们的物流专家随时为您提供一对一咨询服务。</p>                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center bg-black/30 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-red-900/50">                    <div class="space-y-6 text-center lg:text-left">                        <div class="flex items-center justify-center lg:justify-start space-x-3">                            <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-xl shadow-lg">💬</div>                            <div>                                <h3 class="font-bold text-lg">在线客服即时响应</h3>                                <p class="text-xs text-red-300">平均回复时间小于 1 分钟</p>                            </div>                        </div>                        <p class="text-xs text-gray-300 leading-relaxed">                            支持随时通过在线客服系统与值班经理进行技术沟通。提供全天候中英文双语对接，协助核算行李体积、二手设备尺寸、防护木箱规格及关税指导。                        </p>                        <div>                            <a href="https://www.donlk.com/index888.html" target="_blank" class="inline-flex items-center justify-center bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition transform hover:-translate-y-0.5 text-sm">                                🚀 点击进入在线客服系统                            </a>                        </div>                    </div>
+                    <div class="flex flex-col items-center justify-center bg-white/5 p-6 rounded-2xl border border-red-500/20 text-center">                        <div class="bg-white p-3 rounded-xl shadow-md mb-3">                            <img src="https://cdn.pixabay.com/photo/2026/10/30/01/32/01-32-28-109_640.jpg" alt="官方微信客服二维码" class="w-36 h-36 object-contain">                        </div>                        <span class="text-xs font-bold text-red-300 bg-red-950/80 px-3 py-1 rounded-full border border-red-800">📱 微信扫一扫加专属客服</span>                        <p class="text-[11px] text-gray-400 mt-2">微信号：<strong class="text-white">fundes</strong> (或直接扫码添加)</p>                    </div>
+                    <div class="space-y-4 text-center lg:text-left">                        <div class="flex items-center justify-center lg:justify-start space-x-3">                            <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-xl shadow-lg">☎️</div>                            <div>                                <h3 class="font-bold text-lg">全球业务热线</h3>                                <p class="text-xs text-red-300">周一至周日 24小时值班</p>                            </div>                        </div>                        <div class="bg-black/20 p-4 rounded-xl border border-red-900/30 text-xs space-y-2">                            <div>🇨🇦 <strong>蒙特利尔总线：</strong>+1 (438) 228-7888</div>                            <div>🇺🇸 <strong>纽约办事处：</strong>+1 (917) 621-0118</div>                            <div>🇨🇦 <strong>温哥华分部：</strong>+1 (778) 383-2208</div>                            <div>🇪🇺 <strong>欧洲专属客服：</strong>+372 81524808</div>                            <div>💬 <strong>中国微信直联：</strong>fundes</div>                        </div>                    </div>                </div>            </div>        </section>    </div>
+    <!-- 底部 3299 个分站导航矩阵 -->    <div class="buttons-section" id="buttons-area">
         <div class="buttons-container">
             <div class="buttons-header">
-                <h3>📁 全球城市分站与加美跨境专线导航矩阵</h3>
-                <span class="badge">总计: 3299 个分站链接</span>
+                <h3>📁 全球回国行李与二手设备、医疗实验室器械分站矩阵</h3>
+                <span class="badge">总计: 3299 个独立分站</span>
             </div>
-            <p style="color:#888; font-size:13px; margin-bottom:15px;">您可以在下方直接搜索编号或城市关键词，点击任意链接查看对应的独立分站（1.html ~ 3299.html）：</p>
-                
-            <input type="text" id="btn-search" class="search-box" placeholder="输入编号或城市快速检索（例如：888 或 纽约、蒙特利尔、多伦多）..." oninput="filterButtons()">
-                
-            <!-- 3299个原始链接按钮网格容器 -->
+            <p style="color:#cbd5e1; font-size:13px; margin-bottom:15px;">您可以在下方直接搜索编号或海外城市名称，点击任意链接查看对应的专项独立分站（1.html ~ 3299.html）：</p>
+            <input type="text" id="btn-search" class="search-box" placeholder="输入编号或城市快速检索（例如：888 或 纽约、伦敦、东京、法兰克福）..." oninput="filterButtons()">
             <div class="grid-buttons" id="buttons-grid"></div>
         </div>
     </div>
 
-    <!-- 弹窗 1：路线详情与预约 -->
-    <div id="service-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 relative shadow-2xl">
-            <button onclick="closeModal('service-modal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-            <div class="flex items-center space-x-3 mb-4">
-                <div class="bg-orange-100 text-orange-600 p-3 rounded-xl"><i class="fa-solid fa-box text-xl"></i></div>
-                <div>
-                    <h3 id="modal-title" class="font-bold text-lg text-gray-900">服务路线详情</h3>
-                    <span id="modal-category" class="text-xs bg-orange-50 text-orange-600 px-2.5 py-0.5 rounded-full font-semibold">同城快递</span>
-                </div>
-            </div>
-            <p id="modal-desc" class="text-sm text-gray-600 mb-6 leading-relaxed">服务说明...</p>
+    <!-- 🌐 外贸与物流交流板块 (将你提供的论坛代码完美无缝设计进网页) -->
+    <div style="background: #0f172a; border-top: 1px solid #1e293b; padding: 40px 20px; color: #94a3b8; font-size: 13px;">
+        <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px;">
             
-            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 mb-6 space-y-2 text-xs">
-                <div class="flex justify-between"><span class="text-gray-500">基础参考运费：</span><span id="modal-price" class="font-black text-orange-600 text-sm">$15.00 CAD 起</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">标准时效：</span><span class="font-semibold text-gray-800">1-3 小时 / 加美跨境 2-5 天</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">保险保障：</span><span class="font-semibold text-emerald-600">✓ 正规海关清关 ✓ 全程保价</span></div>
+            <!-- 外贸论坛分类 -->
+            <div id="content">
+                <h3 style="color: #f8fafc; font-size: 16px; font-weight: bold; margin-bottom: 12px; border-left: 3px solid #dc2626; padding-left: 8px;">外贸论坛</h3>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
+                    <li><a href="fid-115.html" style="color: #cbd5e1; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='#cbd5e1'">👉 外贸交流大厅</a></li>
+                    <li><a href="fid-85.html" style="color: #cbd5e1; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='#cbd5e1'">👉 货源供求</a></li>
+                    <li><a href="fid-106.html" style="color: #cbd5e1; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='#cbd5e1'">👉 物流货代</a></li>
+                    <li><a href="fid-86.html" style="color: #cbd5e1; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='#cbd5e1'">👉 海外支付</a></li>
+                </ul>
             </div>
 
-            <div class="flex space-x-3">
-                <button onclick="triggerBookingSuccess()" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl text-sm transition shadow-md cursor-pointer">确认预约此线路</button>
-                <button onclick="closeModal('service-modal')" class="px-5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-xl text-sm transition cursor-pointer">关闭</button>
+            <!-- 推广专区 -->
+            <div>
+                <h3 style="color: #f8fafc; font-size: 16px; font-weight: bold; margin-bottom: 12px; border-left: 3px solid #dc2626; padding-left: 8px;">推广专区</h3>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
+                    <li><a href="fid-144.html" style="color: #cbd5e1; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='#cbd5e1'">👉 外贸服务商广告</a></li>
+                </ul>
             </div>
+
+            <!-- 完整版本跳转 -->
+            <div style="display: flex; flex-direction: column; justify-content: center;">
+                <div id="end" style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06);">
+                    查看完整版本: 
+                    <a href="../forum.php" target="_blank" style="color: #f87171; font-weight: bold; text-decoration: underline; margin-left: 4px;"><strong>外贸之家</strong></a>
+                </div>
+            </div>
+
         </div>
     </div>
 
-    <!-- 弹窗 2：运费在线估算器 -->
-    <div id="estimator-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 relative shadow-2xl">
-            <button onclick="closeModal('estimator-modal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-            <div class="flex items-center space-x-3 mb-4">
-                <div class="bg-amber-100 text-amber-600 p-3 rounded-xl"><i class="fa-solid fa-calculator text-xl"></i></div>
-                <div>
-                    <h3 class="font-bold text-lg text-gray-900">运费智能估算</h3>
-                    <p class="text-xs text-gray-500">输入包裹重量与加美两地计算实时价格</p>
+    <!-- Footer -->    <footer class="bg-gray-950 text-gray-500 py-10 text-center text-xs space-y-2">        <p id="footer-copy">© 2026 到位速递 (Daowei Express) 全球回国行李与设备器械服务中心. All Rights Reserved.</p>        <p id="footer-schools" class="text-gray-600">专业承运全球留学生行李、二手设备、医疗仪器与实验室器械回国，提供一站式合规清关与物流服务。</p>    </footer>
+    <!-- JavaScript Engine -->    <script>        var pexelsImages = [            "https://images.pexels.com/photos/3825527/pexels-photo-3825527.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/4225880/pexels-photo-4225880.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/4056812/pexels-photo-4056812.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/3825529/pexels-photo-3825529.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/356040/pexels-photo-356040.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/4225881/pexels-photo-4225881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/7089401/pexels-photo-7089401.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/8436587/pexels-photo-8436587.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",            "https://images.pexels.com/photos/4167541/pexels-photo-4167541.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"        ];
+        var countryConfigList = [            { k: "usa", n: "美国·USA", c: "💬 在线客服到位速递", s: "纽约,洛杉矶,芝加哥,休斯顿,菲尼克斯,费城,圣安东尼奥,圣地亚哥,达拉斯,圣何塞,奥斯汀,杰克逊维尔,沃斯堡,哥伦布,印第安纳波利斯,夏洛特,旧金山,西雅图,丹佛,华盛顿特区,纳什维尔,俄克拉荷马城,埃尔帕索,波士顿,波特兰,拉斯维加斯,底特律,孟菲斯,路易斯维尔,巴尔的摩,密尔沃基,阿尔伯克基,图森,弗雷斯诺,萨克拉门托,堪萨斯城,梅萨,亚特兰大,奥马哈,科罗拉多斯普林斯,罗利,长滩,弗吉尼亚海滩,迈阿密,奥克兰,明尼阿波利斯,塔尔萨,贝克斯菲尔德,威奇托,阿灵顿,奥罗拉,坦帕,新奥尔良,克利夫兰,檀香山,阿纳海姆,列克星敦,斯托克顿,科珀斯克里斯蒂,亨德森,里弗赛德,纽瓦克,圣保罗,圣安娜,辛辛那提,尔湾,奥兰多,匹兹堡,圣路易斯,格林斯伯勒,泽西市,安克雷奇,林肯,普莱诺,达勒姆,布法罗,钱德勒,丘拉维斯塔,托莱多,麦迪逊,吉尔伯特,里诺,韦恩堡,北拉斯维加斯,圣彼得堡,拉伯克,欧文,拉雷多,温斯顿塞勒姆,切萨皮克,格兰岱尔,加兰,斯科茨代尔,诺福克,博伊西,弗里蒙特,斯波坎,圣罗莎,里士满,圣贝纳迪诺,伯明翰,塔科马,罗切斯特,得梅因,莫德斯托,费耶特维尔,奥克斯纳德,方塔纳,莫雷诺谷,亨廷顿海滩,扬克斯,格伦代尔,奥罗拉(伊利诺伊),蒙哥马利,阿马里洛,小石城,阿克伦,什里夫波特,奥古斯塔,大急流城,莫比尔,盐湖城,亨茨维尔,塔拉哈西,大草原城,欧弗兰帕克,诺克斯维尔,伍斯特,布朗斯维尔,纽波特纽斯,圣克拉拉,普罗维登斯,劳德代尔堡,查塔努加,坦佩,欧申赛德,花园林,兰乔库卡蒙加,开普科勒尔,圣克拉丽塔,温哥华(华盛顿州),苏瀑,皮奥里亚,安大略,杰克逊,埃尔克格罗夫,春田(密苏里),彭布罗克派恩斯,塞勒姆,科罗纳,尤金,麦克唐纳,福特柯林斯,兰开斯特,帕姆代尔,萨利纳斯,春田(马萨诸塞),帕萨迪纳(得克萨斯),罗克福德,波莫纳,海沃德,莱克伍德,托伦斯,埃斯孔迪多,好莱坞,内珀维尔,桑尼维尔,帕萨迪纳(加利福尼亚),奥兰治,萨凡纳,梅斯基特,富勒顿,奥拉西,戴顿,麦克艾伦,韦科,西谷市,哥伦比亚,西米谷,斯特林海茨,纽黑文,斯坦福,康科德,雪城,锡达拉皮兹,托皮卡,千橡市,伊丽莎白,维塞利亚,盖恩斯维尔,哈特福德,卡里,贝尔维尤,米拉马尔,珊瑚泉,查尔斯顿,拉斐特,罗斯维尔,桑顿,丹顿,韦斯特敏斯特,埃文斯维尔,阿比林,弗里斯科,英格尔伍德,克利尔沃特,普罗沃,西乔丹,默弗里斯伯勒,伯班克,诺曼,棕榈湾,道尼,威尔明顿,阿瓦达,独立城,普韦布洛,卡尔斯巴德,费尔菲尔德,伯克利,理查森,佩奥里亚(亚利桑那),剑桥,曼彻斯特,比林斯,法戈,夏延,俾斯麦,伯灵顿(佛蒙特),波特兰(缅因),朱诺,费尔班克斯" },            { k: "canada", n: "加拿大·Canada", c: "🇨🇦 北美行李与设备物流区", s: "多伦多,蒙特利尔,卡尔加里,渥太华,埃德蒙顿,温尼伯,密西沙加,温哥华,宾顿,汉密尔顿,素里,魁北克城,哈利法克斯,拉瓦尔,伦敦,万锦,旺市,加蒂诺,萨斯卡通,基奇纳,朗基尔,本拿比,温莎,里贾纳,列治文,列治文山,奥克维尔,伯灵顿,萨德伯里,舍布鲁克,奥沙瓦,圣凯瑟琳斯,基洛纳,阿伯茨福德,巴里,圭尔夫,高贵林,三河市,萨格奈,剑桥,惠特比,金斯顿,阿贾克斯,兰里,萨尼奇,泰勒博讷,米尔顿,圣约翰斯,蒙克顿,桑德贝,滑铁卢,三角洲,查塔姆肯特,红鹿市,坎卢普斯,布兰特福德,开普布雷顿,莱斯布里奇,圣让河畔黎塞留,皮克林,克莱灵顿,纳奈莫,布罗萨德,北温哥华(区),新市,勒庞蒂尼,彼得伯勒,奇利瓦克,枫树岭,卡利登,圣热罗姆,德拉蒙德维尔,贝尔维尔,弗雷德里克顿,圣约翰,科林伍德,乔治王子城,苏圣玛丽,萨尼亚,伍德斯托克,伍德布法罗(麦克默里堡),新西敏,圣艾伯特,奥罗拉,韦兰,格兰比,北湾,高贵林港,弗农,北温哥华(市),布兰维尔,沙威尼根,圣亚森特,彭蒂克顿,梅迪辛哈特,贝尔维尔(魁北克),米拉贝尔,霍尔顿山,圣尤斯塔什,康沃尔,西温哥华,大草原城,斯特拉特福,蒂明斯,奥里利亚,布兰登,坎贝尔河,库特尼,道森克里克,维多利亚,圣兰伯特,宝乐沙,多瓦尔,潘特克莱尔,柯克兰,西山,斯图夫维尔,乔治娜,科克伦,奥科托克斯,艾尔德里,云杉林,勒杜克,切斯特米尔,坎莫尔,班夫,贾斯珀,劳埃德明斯特,斯坦巴赫,汤普森,波蒂奇拉普雷里,温克勒,阿尔伯特亲王城,穆斯乔,斯威夫特卡伦特,约克顿,北巴特尔福德,达特茅斯,特鲁罗,新格拉斯哥,迪耶普,巴瑟斯特,康纳布鲁克,芒特珀尔,甘德,夏洛特敦,萨默赛德,白马市,黄刀镇,伊魁特,白石,皮特草原,米逊,斯阔米什,惠斯勒,鲁珀特王子港,基蒂马特,特雷斯,圣约翰堡,克兰布鲁克,纳尔逊,特雷尔,卡斯尔加,雷夫尔斯托克,萨蒙阿姆,梅里特,威廉姆斯湖,奎斯内尔,史密瑟斯,邓肯,艾伯尼港,帕克斯维尔,科莫克斯,鲍威尔河,基米里克,因纽维克,干草河,史密斯堡,道森市,沃森湖,埃德蒙兹,肯诺拉,弗朗西斯堡,德莱顿,苏卢克奥特,柯克兰湖,卡普斯卡辛,赫斯特,帕里桑德,布雷斯布里奇,亨茨维尔,格雷文赫斯特,欧文桑德,戈德里奇,斯特拉斯罗伊,圣托马斯,英格索尔,蒂尔森堡,锡姆科,邓维尔,伊利堡,科尔伯恩港,索罗尔德,尼亚加拉瀑布城,格里姆斯比,林肯(安大略),奥兰治维尔,阿利斯顿,米德兰,佩内坦圭辛,林赛,科堡,霍普港,特伦顿,纳帕尼,布罗克维尔,史密斯瀑布,珀斯(安大略),卡尔顿普莱斯,阿恩普赖尔,伦弗鲁,彭布罗克,佩塔瓦瓦,霍克斯伯里,亚历山德里亚,拉舒特,圣特蕾莎,罗丝米尔,布瓦布里昂,德蒙塔涅,圣索沃尔,圣阿加特德蒙,蒙特朗布朗,圣热内维耶夫,皮埃尔丰,拉萨尔,凡尔登,拉欣,圣洛朗,乌特勒蒙,蒙特罗亚尔,昂热,圣莱昂纳尔,蒙特利尔北,里维耶尔德普雷里,潘特奥特朗布勒,瓦雷讷,圣朱莉,圣布鲁诺德蒙塔维尔,贝勒伊,蒙圣伊莱尔,尚布利,卡里尼昂,拉普雷里,坎迪亚克,圣康斯坦,圣卡特琳,德尔森,沙托盖,博阿努瓦,萨拉贝里德瓦莱菲尔德,沃德勒伊-多里永,平库尔,伊尔佩罗,圣拉扎尔,于德松,里戈,索雷尔-特雷西,维多利亚维尔,阿斯贝斯托斯(瓦尔德苏尔斯),泰特福德矿区,圣乔治(魁北克),圣玛丽(魁北克),蒙马尼,里维耶尔迪卢,卡穆拉斯卡,拉波卡蒂埃,马塔内,阿姆基,加斯佩,佩尔塞,钱德勒(魁北克),卡莱尔新城,博纳旺蒂尔,卡尔顿滨海,鲁安-诺兰达,瓦勒多尔,阿莫斯,拉萨尔(魁北克),奇布加莫,罗伯瓦尔,阿尔马,多尔博-米斯塔西尼,圣费利西安,拉图克,七岛港,贝科莫,阿弗尔圣皮埃尔,马格达伦群岛,韦塔斯基温,卡姆罗斯,德雷顿谷,欣顿,埃德森,怀特考特,奴隶湖,阿萨巴斯卡,圣保罗(阿尔伯塔),邦尼维尔,冷湖,拉克拉比什,韦格勒维尔,弗米利恩,温赖特,斯特特勒,德拉姆赫勒,汉纳,布鲁克斯,塔伯,科尔代尔,雷蒙德,马格拉斯,卡兹顿,平彻克里克,克劳斯内斯特帕斯,高河,特纳谷,布莱克戴蒙德,迪兹伯里,奥尔兹,因尼斯费尔,西尔万湖,拉科姆,波诺卡,塞尔扣克,吉姆利,斯通沃尔,尼帕瓦,明尼多萨,道芬,天鹅河,帕斯,弗林弗伦,丘吉尔,莫登,阿尔托纳,莫里斯,博塞茹尔,拉迪博内,韦伯恩,埃斯特万,梅尔维尔,洪堡,梅尔福特,蒂斯代尔,尼帕温,拉龙日,梅多莱克,劳埃德明斯特(萨斯喀彻温),金德斯利,罗斯敦,奥特卢克,阿西尼博亚,格雷夫尔堡,肖纳文,枫树溪,肯特维尔,沃尔夫维尔,温莎(新斯科舍),布里奇沃特,卢嫩堡,利物浦(新斯科舍),雅茅斯,迪格比,安纳波利斯罗亚尔,米德尔顿,阿默斯特,斯普林希尔,帕斯伯勒,皮克图,斯特拉顿,安蒂戈尼什,霍克斯伯里港,因弗内斯,巴德克,格莱斯贝,新沃特福德,北悉尼,悉尼矿区,奥罗莫克托,伍德斯托克(新不伦瑞克),大瀑布城(新不伦瑞克),埃德蒙兹顿,坎贝尔顿,达尔豪西,卡拉凯特,希帕根,特拉卡迪,米拉米奇,里希布克托,谢迪亚克,萨克维尔,苏塞克斯,圣斯蒂芬,圣安德鲁斯,圣乔治(新不伦瑞克),大马南,坎波贝洛,蒙塔古,苏里斯,肯辛顿,阿尔伯顿,蒂格尼什,天堂镇,康塞普申湾南,托贝,圣维尔,霍利鲁德,卡博尼尔,哈伯格雷斯,克拉伦维尔,博纳维斯塔,玛丽斯敦,大瀑布城-温莎,比绍普斯瀑布,博特伍德,刘易斯波特,特威林盖特,福戈岛,斯普林代尔,鹿湖,帕萨迪纳(纽芬兰),斯蒂芬维尔,巴斯克港,圣安东尼,欢乐谷-鹅湾,拉布拉多城,瓦布什,兰金因莱特,贝克湖,阿维亚特,珊瑚港,瑙贾特,伊格卢利克,池塘湾,克莱德河,基基克塔鲁克,庞纳唐,开普多塞特,剑桥湾,约阿港,库加鲁克,塔洛约阿克,库格卢克图克,乌卢哈克托克,萨克斯港,保拉图克,图克托亚克图克,阿克拉维克,麦克弗森堡,齐格切克,图利塔,诺曼威尔斯,德利内,科尔维尔湖,贝乔科,瓦蒂,加姆蒂,韦克韦蒂,卢策尔克,福特普罗维登斯,福特辛普森,福特利亚德,里格利,海恩斯章克申,卡马克斯,佩利克罗辛,梅奥,基诺,法罗,罗斯河,特斯林,卡克罗斯,旧克罗" },            { k: "germany", n: "德国·Germany", c: "🇩🇪 欧洲精密仪器与二手设备区", s: "柏林,汉堡,慕尼黑,科隆,法兰克福,斯图加特,杜塞尔多夫,莱比锡,多特蒙德,埃森,不来梅,德累斯顿,汉诺威,纽伦堡,杜伊斯堡,波鸿,伍珀塔尔,比勒费尔德,波恩,明斯特,曼海姆,卡尔斯鲁厄,奥格斯堡,威斯巴登,门兴格拉德巴赫,盖尔森基兴,亚琛,布伦瑞克,开姆尼茨,基尔,哈雷(萨勒),马格德堡,弗赖堡,克雷费尔德,美因茨,吕贝克,埃尔福特,奥伯豪森,罗斯托克,卡塞尔,哈根,波茨坦,萨尔布吕肯,哈姆,路德维希港,米尔海姆,奥尔登堡,奥斯纳布吕克,勒沃库森,索林根,达姆施塔特,海德堡,黑尔讷,诺伊斯,雷根斯堡,帕德博恩,因戈尔施塔特,奥芬巴赫,维尔茨堡,菲尔特,乌尔姆,海尔布隆,普福尔茨海姆,沃尔夫斯堡,博特罗普,哥廷根,罗伊特林根,科布伦茨,埃尔朗根,不来梅哈芬,雷姆沙伊德,贝吉施格拉德巴赫,特里尔,萨尔茨吉特,默尔斯,锡根,希尔德斯海姆,科特布斯,格拉,凯泽斯劳滕,维滕,居特斯洛,伊瑟隆,什未林,茨维考,迪伦,拉廷根,吕嫩,哈瑙,埃斯林根,路德维希堡,马尔,弗伦斯堡,威廉港,明登,康斯坦茨,沃尔姆斯,菲林根-施文宁根,诺伊明斯特,多尔马根,吕登沙伊德,卡斯特罗普-劳克塞尔,莱茵河畔魏尔,阿尔斯多夫,格拉德贝克,费尔伯特,菲尔森,三河市(德绍-罗斯劳),吉森,马尔堡,富尔达,巴姆贝克,拜罗伊特,兰茨胡特,阿沙芬堡,肯普滕,罗森海姆,新乌尔姆,施韦因富特,帕绍,施特劳宾,达豪,弗赖辛,考夫博伊伦,梅明根,魏登,安贝格,科堡,安斯巴赫,霍夫,施瓦巴赫,诺伊马克特,埃尔丁,格尔默林,菲尔斯滕费尔德布鲁克,奥尔兴,施塔恩贝格,加米施-帕滕基兴,巴特特尔茨,米斯巴赫,特劳恩施泰因,巴特赖兴哈尔,贝希特斯加登,阿尔特廷,米尔多夫,兰茨贝格,艾夏赫,多瑙沃特,讷德林根,京茨堡,迪林根,明德尔海姆,林道,松特霍芬,菲森,奥伯斯特多夫,代根多夫,雷根,弗赖翁,普法芬霍芬,艾希施泰特,诺伊堡,克尔海姆,丁戈尔芬,兰道(伊萨尔),埃根费尔登,卡姆,施万多夫,蒂申罗伊特,文西德尔,库尔姆巴赫,利希滕费尔斯,克罗纳赫,基青根,美因河畔卡尔施塔特,巴特基辛根,巴特诺伊施塔特,哈斯富特,奥芬堡,拉尔,克尔,巴登-巴登,拉施塔特,比尔,布鲁赫萨尔,埃特林根,莱门,维斯洛赫,魏因海姆,辛斯海姆,莫斯巴赫,陶伯比绍夫斯海姆,巴特梅根特海姆,厄林根,施韦比施哈尔,克赖尔斯海姆,阿伦,海登海姆,格平根,盖斯林根,基希海姆,尼尔廷根,菲尔德施塔特,莱因费尔登-埃希特丁根,伯布林根,辛德尔芬根,黑伦贝格,莱昂贝格,法伊欣根,比蒂希海姆-比辛根,科恩韦斯特海姆,魏布林根,费尔巴赫,舍恩多夫,巴克南,温嫩登,图宾根,罗滕堡,梅青根,巴林根,阿尔布施塔特,黑兴根,罗特韦尔,图特林根,多瑙埃兴根,施兰贝格,瓦尔茨胡特-廷根,勒拉赫,莱茵费尔登(巴登),埃门丁根,瓦尔德基希,拉芬斯堡,腓特烈港,万根,洛伊特基希,比伯拉赫,埃欣根,锡格马林根,巴特萨尔高,于伯林根,路德维希斯哈芬,施派尔,弗兰肯塔尔,诺伊施塔特(魏因施特拉瑟),兰道(普法尔茨),皮尔马森斯,茨魏布吕肯,巴特克罗伊茨纳赫,宾根,英格尔海姆,阿尔蔡,巴特迪克海姆,格林施塔特,盖默斯海姆,沃尔特,伊达尔-奥伯施泰因,比肯费尔德,维特利希,比特堡,普吕姆,道恩,科赫姆,迈恩,安德纳赫,新维德,博帕德,兰施泰因,蒙塔鲍尔,巴特埃姆斯,迪茨,林堡,韦茨拉尔,巴特洪堡,上乌尔泽尔,腓特烈斯多夫,巴特菲尔贝尔,巴特瑙海姆,弗里德贝格,布茨巴赫,林登,波尔海姆,阿尔斯费尔德,劳特巴赫,巴特黑斯费尔德,罗滕堡(富尔达),埃施韦格,维岑豪森,科尔巴赫,巴特维尔东根,弗兰肯贝格,施瓦尔姆施塔特,霍姆贝格,梅尔松根,鲍纳塔尔,费尔马尔,霍夫盖斯马尔,吕塞尔斯海姆,大盖劳,默费尔登-瓦尔多夫,朗根,德赖艾希,诺伊-伊森堡,迪岑巴赫,罗德高,塞利根施塔特,米尔海姆(美因),奥伯茨豪森,霍伊森施塔姆,普丰施塔特,格里斯海姆,魏特施塔特,本斯海姆,黑彭海姆,菲尔恩海姆,兰佩特海姆,米歇尔施塔特,埃尔巴赫,陶努斯施泰因,伊德施泰因,巴特施瓦尔巴赫,吕德斯海姆,盖森海姆,埃尔特维勒,霍赫海姆,弗勒斯海姆,哈特斯海姆,霍夫海姆,克尔克海姆,凯尔克海姆,巴特索登,施瓦尔巴赫,埃施博恩,克龙贝格,柯尼希施泰因,韦尔海姆,乌辛根,盖尔恩豪森,施吕希特恩,巴特奥尔布,尼德劳,布鲁赫克贝尔,埃伦塞,美因塔尔,克莱沃,埃默里希,戈赫,盖尔德恩,凯沃拉尔,韦瑟尔,丁斯拉肯,弗尔德,雷斯,克桑滕,坎普-林特福特,诺伊基兴-弗林,莱茵贝格,菲尔森,肯彭,内特塔尔,维利希,滕尼斯福斯特,梅尔布施,卡尔斯特,科尔申布罗伊希,于兴,格雷文布罗伊希,罗默斯基兴,贝格海姆,普尔海姆,弗雷兴,许尔特,布吕尔,韦瑟林,埃尔夫特施塔特,科尔彭,贝德堡,埃尔斯多夫,埃施韦勒,施托尔贝格,维尔塞伦,黑措根拉特,拜斯韦勒,蒙绍,于利希,迪伦,克罗伊曹,尼德根,林尼希,奥伊斯基兴,梅歇尼希,巴特明斯特艾费尔,茨尔皮希,海因斯贝格,埃尔克伦茨,许克尔霍芬,韦格贝格,盖伦基兴,于巴赫-帕伦贝格,博霍尔特,博尔肯,阿豪斯,格罗瑙,雷德,费伦,科斯费尔德,迪尔门,吕丁豪森,森登,诺特林,奥尔芬,比勒贝克,施泰因富特,赖内,埃姆斯代滕,格雷芬,伊本比伦,伦格里希,奥克特鲁普,瓦伦多夫,阿伦(威斯特法伦),贝库姆,厄尔德,特尔格特,萨森贝格,费尔斯莫尔德,哈尔瑟温克尔,雷克林豪森,卡斯特罗普-劳克塞尔,达特尔恩,多斯滕,哈尔滕,黑尔滕,马林,奥尔-埃尔肯施维克,瓦尔特罗普,翁纳,卡门,贝格卡门,维尔讷,塞尔姆,弗伦登贝格,霍尔茨维克德,施韦尔特,恩讷珀塔尔,盖沃尔斯贝格,施普罗克赫费尔,哈廷根,黑尔德克,韦特,布雷克尔费尔德,伊瑟隆,门登,黑默,阿尔滕阿,普莱滕贝格,韦尔多尔,迈纳茨哈根,基尔斯佩,哈尔弗,沙尔克斯米勒,奥尔佩,阿滕多恩,伦讷施塔特,芬嫩特罗普,克罗伊茨塔尔,内特芬,希尔兴巴赫,弗罗伊登贝格,维尔恩斯多夫,布尔巴赫,诺因基兴,巴特贝勒堡,巴特拉斯菲,阿恩斯贝格,梅舍德,布里隆,松德恩,施马伦贝格,马尔斯贝格,温特贝格,贝斯特维希,奥尔斯贝格,瑟斯特,利普施塔特,维尔,格塞克,瓦尔施泰因,吕滕,赫克斯特,巴特德里堡,瓦尔堡,布拉克尔,贝弗伦根,施泰因海姆,代特莫尔德,巴特萨尔茨乌夫伦,莱姆戈,拉格,巴特奥因豪森,比恩德,勒讷,黑尔福德,恩格尔,施彭格,吕贝克(威斯特法伦),埃斯佩尔坎普,拉登,巴特利普施普林格,德尔布吕克,萨尔茨科滕,比伦,利希特瑙,博尔亨,雷姆沙伊德,索林根,拉德福姆瓦尔德,许克斯瓦根,维珀菲尔特,古默斯巴赫,维尔,瓦尔德布勒尔,贝尔格诺伊施塔特,恩格尔斯基兴,林德拉尔,马林海德,赖希斯霍夫,莫尔斯巴赫,莱希林根,布尔沙伊德,奥登塔尔,屈尔滕,奥弗拉特,勒斯拉特,特罗斯多夫,圣奥古斯丁,锡格堡,亨内夫,洛马尔,波恩,巴特洪内夫,柯尼希斯温特,博恩海姆,阿尔夫特,莱茵巴赫,梅肯海姆,瓦赫特贝格,尼德卡塞尔,埃托夫,温德克,波茨坦,勃兰登堡(哈弗尔),法兰克福(奥得),科特布斯,奥拉宁堡,法尔肯塞,贝尔瑙,埃伯斯瓦尔德,柯尼希斯武斯特豪森,菲尔斯滕瓦尔德,艾森许滕施塔特,新鲁平,施韦特,森夫滕贝格,施普伦贝格,拉特诺,亨尼希斯多夫,泰尔托,施特劳斯贝格,卢肯瓦尔德,路德维希斯费尔德,韦尔德(哈弗尔),普伦茨劳,滕普林,维滕贝格(勃兰登堡),佩勒贝格,普里茨瓦尔克,诺伊斯特雷利茨,新勃兰登堡,格赖夫斯瓦尔德,施特拉尔松德,维斯马,居斯特罗,瓦伦(米里茨),帕尔希姆,里布尼茨-达姆加滕,贝尔根(吕根),安克拉姆,沃尔加斯特,于克明德,帕塞瓦尔克,巴特多伯兰,路德维希斯卢斯特,哈格诺,博伊岑堡,格雷韦斯米伦,德明,马尔欣,泰特罗,比措,新布科夫,克勒佩林,屈隆斯博恩,巴特叙尔策,特里布塞斯,格里门,罗伊茨,萨斯尼茨,普特布斯,加尔茨,乌瑟多姆,拉萨恩,托尔格洛,埃格辛,施特拉斯堡(乌克马克),彭昆,加尔茨(奥得),布吕塞维茨,克里维茨,施泰因贝格,普劳(湖畔),戈尔德贝格,吕布茨,施滕达尔,萨尔茨韦德尔,加德莱根,布尔格(马格德堡),哈弗尔贝格,奥斯特堡,坦格明德,根廷,策尔布斯特,克滕,比特费尔德-沃尔芬,维滕贝格(路德城),耶森,格雷芬海尼兴,科斯维希,贝尔恩堡,阿舍斯莱本,施塔斯富特,舍讷贝克,卡尔贝,哈伯施塔特,奎德林堡,韦尼格罗德,布兰肯堡,塔勒,奥舍斯莱本,万茨莱本,哈尔登斯莱本,沃尔米尔施泰特,瑙姆堡,魏森费尔斯,蔡茨,梅泽堡,洛伊纳,克韦尔富特,艾斯莱本,桑格豪森,黑特施泰特,曼斯费尔德,耶拿,魏玛,哥达,爱森纳赫,诺德豪森,苏尔,米尔豪森,阿尔滕堡,萨尔费尔德,鲁多尔施塔特,伊尔梅瑙,阿恩施塔特,迈宁根,松讷贝格,希尔德布格豪森,施马尔卡尔登,巴特萨尔聪根,松德斯豪森,巴特弗兰肯豪森,阿波尔达,泽默达,海尔巴德海利根施塔特,莱内费尔德-沃尔比斯,巴特朗根萨尔察,瓦尔特斯豪森,格赖茨,蔡伦罗达-特里伯斯,施莱茨,珀斯内克,巴特洛本施泰因,施莫尔恩,迈斯尼茨,开姆尼茨,茨维考,普劳恩,格尔利茨,弗赖贝格,包岑,霍耶斯韦达,皮尔纳,拉德博伊尔,迈森,里萨,格里马,德尔施,托尔高,奥沙茨,博尔纳,马克克莱贝格,施科伊迪茨,陶哈,艾伦堡,巴特迪本,武尔岑,格劳豪,林巴赫-奥伯弗罗纳,霍恩施泰因-恩斯特塔尔,克里米查乌,韦尔道,赖兴巴赫(福格兰),奥厄-巴特施勒马,施瓦岑贝格,安娜贝格-布赫霍尔茨,马林贝格,施托尔贝格(厄尔士山),弗勒阿,海尼兴,米特韦达,罗赫利茨,科斯维希(萨克森),格罗森海恩,拉德贝格,弗赖塔尔,海德瑙,迪波尔迪斯瓦尔德,塞布尼茨,巴特尚道,卡门茨,比绍夫斯韦达,勒鲍,齐陶,尼斯基,魏斯瓦瑟,奥尔登堡(荷尔斯泰因),新明斯特,平讷贝格,埃尔姆斯霍恩,韦德尔,奎克博恩,哈尔斯滕贝克,雷林根,舍内费尔德,乌特森,巴特塞格贝格,诺德施泰特,卡尔滕基兴,巴特布拉姆施泰特,瓦尔施泰特,阿伦斯堡,巴特奥尔德斯洛,赖因贝克,格林德,巴格特海德,拉策堡,默尔恩,盖斯塔赫特,劳恩堡,施瓦岑贝克,文托夫,伊策霍,格吕克施塔特,凯林胡森,维尔斯特,海德,布伦斯比特尔,梅尔多夫,韦瑟尔布伦,比苏姆,胡苏姆,尼比尔,滕宁,弗里德里希施塔特,布雷德施泰特,叙尔特(韦斯特兰),维克(弗尔),石勒苏益格,卡珀尔恩,伦茨堡,埃肯弗德,比德尔斯多夫,诺尔托夫,霍恩韦施泰特,普伦,普雷茨,奥伊廷,巴特施瓦陶,巴特马伦特,蒂门多弗施特兰德,沙尔博伊茨,诺伊施塔特(荷尔斯泰因),费马恩(布格),海利根哈芬,策勒,吕讷堡,于尔岑,温森(卢厄),布赫霍尔茨(诺德海德),泽费塔尔,施塔德,布克斯特胡德,库克斯港,奥特恩多夫,不来梅港,罗滕堡(维默),采芬,布雷默弗德,费尔登(阿勒尔),阿希姆,奥斯特霍尔茨-沙姆贝克,利林塔尔,锡克,巴苏姆,特维斯特林根,迪普霍尔茨,苏林根,宁堡(威悉),施托尔策瑙,雷堡-洛库姆,施塔特哈根,比克堡,林特尔恩,巴特嫩多夫,哈默尔恩,巴特皮尔蒙特,黑西施奥尔登多夫,萨尔茨亨门多夫,霍尔茨明登,施塔特奥尔登多夫,博登韦德,诺特海姆,艾因贝克,乌斯拉尔,巴特甘德斯海姆,奥斯特罗德(哈尔茨),克劳斯塔尔-采勒费尔德,戈斯拉尔,巴特哈尔茨堡,塞森,朗根斯海姆,派讷,伊尔塞德,吉夫霍恩,维廷根,迈讷森,黑尔姆施泰特,舍宁根,柯尼希斯卢特,沃尔芬比特尔,舍彭施泰特,克雷姆林根,朗根哈根,加布森,莱尔特,文斯托夫,巴尔辛豪森,拉岑,泽尔策,布尔格多夫,施普林格,隆嫩贝格,伊泽恩哈根,韦德马克,诺伊施塔特(吕本贝格),帕滕森,格尔登,亨明根,埃姆登,奥里希,诺登,维特蒙德,埃森斯,耶弗尔,瓦雷尔,法勒尔,布拉克(下威悉),诺登哈姆,德尔门霍斯特,维尔德斯豪森,甘德克塞,胡德,克洛彭堡,弗里索伊特,勒宁根,费希塔,洛讷,达默,丁克拉格,梅彭,林根(埃姆斯),帕彭堡,哈伦(埃姆斯),哈瑟林嫩,诺德霍恩,巴特本特海姆,许特托夫,雷尔,韦纳,博尔库姆,诺德代希" },            { k: "uk", n: "英国·UK", c: "🇬🇧 留学生行李与生物医药区", s: "伦敦,伯明翰,曼彻斯特,利物浦,利兹,谢菲尔德,布里斯托,爱丁堡,格拉斯哥,卡迪夫,贝尔法斯特,纽卡斯尔,诺丁汉,莱斯特,考文垂,布拉德福德,斯托克,伍尔弗汉普顿,普利茅斯,德比,南安普顿,朴茨茅斯,雷丁,米尔顿凯恩斯,北安普顿,卢顿,斯温顿,博尔顿,伯恩茅斯,诺里奇,伊普斯威奇,米德尔斯堡,彼得伯勒,剑桥,牛津,约克,巴斯,切斯特,埃克塞特,格洛斯特,伍斯特,林肯,坎特伯雷,卡莱尔,达勒姆,兰开斯特,普雷斯顿,索尔福德,桑德兰,韦克菲尔德,温彻斯特,索尔兹伯里,奇切斯特,特鲁罗,韦尔斯,伊利,利奇菲尔德,赫里福德,什鲁斯伯里,特尔福德,黑池,布莱克本,伯恩利,哈德斯菲尔德,哈利法克斯,唐卡斯特,罗瑟勒姆,巴恩斯利,奥尔德姆,罗奇代尔,斯托克波特,威根,沃灵顿,圣海伦斯,绍斯波特,伯肯黑德,克鲁,麦克尔斯菲尔德,斯肯索普,格林斯比,赫尔河畔金斯顿,哈罗盖特,斯卡伯勒,达灵顿,哈特尔普尔,斯托克顿,盖茨黑德,南希尔兹,泰恩茅斯,布莱顿,霍夫,伊斯特本,黑斯廷斯,克劳利,吉尔福德,沃金,梅德斯通,吉林厄姆,查塔姆,罗切斯特,阿什福德,多佛,福克斯通,马盖特,拉姆斯盖特,科尔切斯特,切姆斯福德,巴西尔登,滨海绍森德,哈洛,沃特福德,圣奥尔本斯,斯蒂夫尼奇,赫默尔亨普斯特德,贝德福德,艾尔斯伯里,海威科姆,斯劳,温莎,梅登黑德,布拉克内尔,贝辛斯托克,法恩伯勒,奥尔德肖特,普尔,韦茅斯,汤顿,约维尔,滨海韦斯顿,切尔滕纳姆,斯特劳德,赛伦塞斯特,图克斯伯里,基德明斯特,雷迪奇,莫尔文,拉格比,纳尼顿,利明顿温泉,沃里克,埃文河畔斯特拉特福,塔姆沃思,伯顿,坎诺克,纽卡斯尔安德莱姆,斯塔福德,沃尔索尔,西布罗米奇,达德利,索利哈尔,拉夫堡,欣克利,梅尔顿莫布雷,科比,凯特林,韦灵伯勒,波士顿(英国),格兰瑟姆,斯波尔丁,曼斯菲尔德,切斯特菲尔德,纽瓦克,沃克索普,阿伯丁,邓迪,因弗内斯,珀斯,斯特灵,圣安德鲁斯,邓弗姆林,柯克卡迪,艾尔,基尔马诺克,佩斯利,格林诺克,东基尔布赖德,汉密尔顿,马瑟韦尔,科特布里奇,福尔柯克,利文斯顿,邓弗里斯,加拉希尔斯,奥本,威廉堡,柯克沃尔,勒威克,斯托诺韦,斯旺西,纽波特,雷克瑟姆,班戈,圣阿萨夫,圣戴维兹,阿伯里斯特威斯,卡马森,拉内利,尼思,塔尔伯特港,布里真德,庞蒂普里德,梅瑟蒂德菲尔,巴里,卡菲利,昆布兰,蒙茅斯,兰迪德诺,科尔温湾,里尔,弗林特,莫尔德,霍利黑德,德里(伦敦德里),利斯本,纽里,阿马,班戈(北爱尔兰),克雷加文,巴利米纳,纽敦阿比,卡里克弗格斯,科尔雷恩,奥马,恩尼斯基林,斯特拉班,库克斯敦,邓甘嫩,唐帕特里克,拉恩,安特里姆,巴利克莱尔,波特唐,勒根,波塔当,霍利伍德,基尔基尔,纽卡斯尔(北爱尔兰),沃伦포인트,道格拉斯(马恩岛),拉姆西(马恩岛),皮尔(马恩岛),卡斯尔敦(马恩岛),圣赫利尔(泽西岛),圣彼得港(根西岛),直布罗陀,汉密尔顿(百慕大),乔治敦(开曼群岛),罗德城(英属维尔京群岛),科伯恩城(特克斯和凯科斯群岛),瓦利(安圭拉),布雷兹(蒙特塞拉特),詹姆斯敦(圣赫勒拿),斯坦利(福克兰群岛)" },            { k: "france", n: "法国·France", c: "🇫🇷 欧洲二手设备与医疗器械区", s: "巴黎,马赛,里昂,图卢兹,尼斯,南特,蒙彼利埃,斯特拉斯堡,波尔多,里尔,雷恩,兰斯,土伦,圣艾蒂安,勒阿弗尔,格勒诺布尔,第戎,昂热,尼姆,维勒班,圣但尼(留尼汪),艾克斯(普罗旺斯),勒芒,克莱蒙费朗,布雷斯特,图尔,亚眠,利摩日,阿讷西,佩皮尼昂,布洛涅-比扬古,梅斯,贝桑松,奥尔良,圣但尼(法兰西岛),鲁昂,阿让特伊,蒙特勒伊,米卢斯,卡昂,南锡,圣保罗(留尼汪),鲁贝,图尔宽,楠泰尔,阿维尼翁,维特里-叙尔-塞纳,克雷泰伊,敦刻尔克,普瓦捷,塞纳河畔阿涅尔,库尔贝沃伊,凡尔赛,科隆布,法兰西堡,欧奈苏布瓦,圣皮埃尔(留尼汪),吕埃-马尔迈松,波城,欧贝维利耶,勒唐蓬,尚皮尼-叙尔-马恩,昂蒂布,贝济耶,拉罗谢尔,圣莫尔德福塞,戛纳,加来,圣纳泽尔,梅里尼亚克,德朗西,科尔马,阿雅克肖,布尔日,伊西莱穆利诺,勒瓦卢瓦-佩雷,拉塞讷-叙尔-梅尔,坎佩尔,瓦朗斯,阿斯克新城,安东尼,努瓦西勒格朗,拉罗什-叙尔-永,塞日,特鲁瓦,克利希,佩萨克,韦尼西厄,伊夫里-叙尔-塞纳,尚贝里,洛里昂,莱萨布勒-多洛讷,蒙托邦,萨塞勒,尼奥尔,卡宴,圣康坦,潘坦,绍莱,布朗-梅尼勒,丰特奈-苏布瓦,邦迪,埃夫里-库尔库罗讷,弗雷瑞斯,阿尔勒,瓦讷,克拉马,萨特鲁维尔,博韦,博比尼,塞夫兰,格拉斯,科尔贝伊-埃松,拉瓦勒,贝尔福,埃夫勒,沙隆-叙尔-索恩,阿尔福维尔,滨海卡涅,万塞讷,马西,莫城,蒙鲁日,卡斯特尔,圣马洛,布里夫拉盖亚尔德,勒卡内,布洛涅-叙尔-梅尔,马恩河畔尚,圣布里厄,欧巴涅,沙托鲁,塔布,滨海拉塞讷,巴斯蒂亚,沙朗通勒蓬,沙特尔,圣日耳曼昂莱,阿莱斯,瓦朗谢讷,贡比涅,默伦,勒拉芒坦,布尔关-雅略,普瓦西,加普,布卢瓦,圣普列斯特,杜埃,昂古莱姆,罗安讷,沙隆-昂-香槟,讷韦尔,欧塞尔,马孔,阿让,蒙吕松,贝济耶,卡奥尔,佩里格,罗德兹,欧里亚克,勒皮,穆兰,盖雷,蒂勒,蒙德马桑,达克斯,巴约讷,比亚里茨,昂格莱特,圣让德吕兹,波城,奥洛龙-圣玛丽,奥尔泰兹,卢尔德,巴涅尔-德比戈尔,欧什,孔东,米朗德,富瓦,帕米耶,圣日龙,卡尔卡松,纳博讷,利穆,卡斯特尔诺达里,芒德,弗洛拉克,阿莱斯,巴尼奥勒-叙尔-塞兹,博凯尔,圣吉勒,勒维冈,塞特,阿格德,吕内尔,弗龙蒂尼昂,莫吉奥,卡斯泰尔诺勒莱兹,拉特,卡庞特拉,奥朗日,卡瓦永,佩尔蒂,索尔格,利勒-叙尔-拉索尔格,阿普特,博莱讷,瓦尔雷阿斯,马诺斯克,迪涅莱班,锡斯特龙,福卡尔基耶,巴瑟洛内特,卡斯泰拉讷,布里昂松,昂布兰,拉罗什-德拉姆,蒙特利马尔,罗芒-叙尔-伊泽尔,布尔格-莱瓦朗斯,皮埃尔拉特,坦莱尔米塔日,克雷,迪,尼永斯,维埃纳,圣马丹代尔,埃希罗勒,方丹,梅朗,圣埃格雷夫,布尔关-雅略,维勒方丹,利勒达博,瓦龙,维济勒,拉米尔,阿尔贝维尔,艾克斯莱班,拉莫特-塞沃莱克斯,圣让德莫里耶讷,圣莫里斯堡,托农莱班,阿讷马斯,克吕兹,塞诺,博讷维尔,萨朗什,克朗-热夫里耶,梅泰,鲁米伊,圣于连-昂-热讷瓦,埃维昂莱班,沙莫尼-勃朗峰,布雷斯地区布尔格,奥约纳,昂贝略-昂-比热,贝莱,热克斯,费内-伏尔泰,圣热尼-普伊,米里贝尔,特雷武,维尔弗朗什-叙尔-索恩,沃昂沃兰,圣富瓦-莱里昂,卡吕尔-埃-屈尔,布龙,梅济约,里约-拉帕普,乌兰,塔桑-拉德米-吕讷,埃屈利,热纳,日沃尔,塔拉尔,圣艾蒂安,圣沙蒙,菲尔米尼,里沃-德吉耶,圣瑞斯特-圣朗贝尔,罗什拉莫利耶尔,昂德雷济约-布泰翁,勒尚邦-弗日罗勒,蒙布里松,弗尔,罗安讷,勒科托,马布利,里奥尔日,维希,蒙吕松,穆兰,伊泽尔,屈塞,贝勒里夫-叙尔-阿列,多梅拉,科芒特里,圣普尔桑-叙尔-西乌勒,甘纳,欧里亚克,阿尔帕容-叙尔-塞尔,圣弗卢尔,莫里亚克,勒皮-昂-沃莱,莫尼斯特罗尔-叙尔-卢瓦尔,伊桑若,布里尤德,圣西戈莱讷,克莱蒙费朗,库尔农-多弗涅,里永,沙马利耶尔,伊苏瓦尔,梯也尔,博蒙,奥比耶尔,热尔扎,蓬迪沙托,朗德,鲁瓦亚,昂贝尔,第戎,博讷,舍诺沃,塔朗,克蒂尼,隆维克,欧克索讷,方丹莱第戎,圣让德洛讷,沙蒂永-叙尔-塞纳,蒙巴尔,索略,欧塞尔,桑斯,茹瓦尼,米热讷,阿瓦隆,托内尔,圣弗洛朗坦,维勒讷夫-叙尔-约讷,讷韦尔,科讷-库尔-叙尔-卢瓦尔,瓦雷讷-沃泽勒,德西兹,拉沙里泰-叙尔-卢瓦尔,克拉姆西,希农-昂-巴祖瓦,马孔,沙隆-叙尔-索恩,勒克勒佐,蒙索莱米讷,欧坦,帕赖勒莫尼亚勒,圣瓦利耶,迪关,卢昂,图尔尼,沙尔奈-莱马孔,贝桑松,蒙贝利亚尔,蓬塔利耶,欧丹库尔,瓦朗蒂涅,莫尔托,博姆莱达姆,奥尔南,贝尔福,代勒,博库尔,巴维利耶,隆斯勒索涅,多勒,圣克洛德,尚帕尼奥勒,莫雷,波利尼,阿尔布瓦,萨兰莱班,沃苏尔,埃里库尔,吕尔,吕克瑟伊莱班,格雷,圣卢-叙尔-瑟穆斯,奥尔良,图尔,布尔日,布卢瓦,沙特尔,沙托鲁,弗勒里莱索布赖,奥利韦,圣让德布赖,圣让德拉吕埃勒,萨朗,日安,蒙塔日,皮蒂维耶,博让西,卢瓦尔河畔叙利,茹埃莱图尔,圣西尔-叙尔-卢瓦尔,圣皮埃尔代科尔,圣阿韦坦,昂布瓦斯,尚布赖莱图尔,希农,洛什,方丹,维耶尔宗,圣阿芒蒙龙,圣杜尔沙,默安-叙尔-耶夫尔,圣弗洛朗-叙尔-谢尔,罗莫朗坦-朗特奈,旺多姆,维讷伊,梅尔,萨尔布里,德勒,吕塞,沙托丹,诺让勒罗特鲁,曼特农,伊苏丹,勒布朗,拉沙特尔,阿让通-叙尔-克勒兹,雷恩,布雷斯特,坎佩尔,洛里昂,瓦讷,圣马洛,圣布里厄,拉内斯泰,富热尔,维特雷,布吕兹,塞松-塞维涅,圣雅克-德拉朗德,贝通,帕塞,圣格雷瓜尔,迪纳尔,勒东,孔卡诺,莫尔莱,杜阿尔内内,朗代诺,吉帕瓦,普卢加斯泰勒-达乌拉斯,普卢扎内,勒雷莱克-凯吕翁,坎佩莱,蓬拉贝,沙托兰,克罗宗,普洛默尔,埃讷邦,蓬蒂维,欧赖,吉代尔,圣阿韦,普洛埃梅尔,萨尔佐,凯斯唐贝尔,拉尼永,普莱兰,普卢弗拉冈,迪南,卢代阿克,甘冈,潘波勒,特雷吉耶,鲁昂,勒阿弗尔,卡昂,埃夫勒,瑟堡-昂-科唐坦,阿朗松,迪耶普,索特维尔-莱鲁昂,圣艾蒂安-迪鲁夫赖,勒格朗克维伊,勒珀蒂克维伊,蒙圣艾尼昂,费康,埃尔伯夫,蒙蒂维利耶,康特勒,布瓦纪尧姆,巴朗坦,伊沃托,博尔贝克,利勒博讷,欧马勒,讷沙泰尔-昂-布赖,韦尔农,卢维耶,瓦勒德勒伊,日索尔,贝尔奈,蓬托德梅尔,莱桑德利,孔什-昂-乌什,埃鲁维尔-圣克莱尔,利雪,维尔诺曼底,巴约,伊夫,法莱斯,翁弗勒尔,多维尔,特鲁维尔-叙尔-梅尔,卡布尔,威斯特雷阿姆,蒙德维尔,圣洛,格兰维尔,阿夫朗什,库唐斯,卡朗唐莱马赖,瓦洛涅,弗莱尔,阿让唐,莱格勒,拉费泰马塞,莫尔塔涅欧佩什,贝莱姆,利摩日,普瓦捷,拉罗谢尔,昂古莱姆,尼奥尔,布里夫拉盖亚尔德,巴约讷,波城,佩里格,阿让,蒙德马桑,达克斯,沙泰勒罗,比克塞罗勒,圣伯努瓦,若奈-马里尼,蒙莫里永,卢丹,西夫赖,罗什福尔,鲁瓦扬,桑特,圣让当热利,容扎克,圣皮埃尔-多莱龙,圣马丹德雷,干邑,苏瓦约,拉库罗讷,圣伊里耶,吕费克,巴伯济约-圣伊莱尔,布雷叙尔,帕尔特奈,图阿尔,梅勒,圣迈克桑莱科勒,莫莱翁,帕纳佐尔,库泽克斯,伊勒,圣瑞尼安,费索,艾克斯-叙尔-维埃纳,贝拉克,罗什舒阿尔,埃穆捷,蒂勒,于塞勒,马勒莫尔,埃格勒通,博尔莱索格,盖雷,拉苏泰赖讷,欧比松,布尔加讷夫,尚邦-叙尔-武埃兹,贝尔热拉克,萨拉拉卡内达,库卢尼埃-沙米耶,布拉扎克-伊勒-马努瓦尔,特雷利萨克,泰拉松-拉维勒迪厄,里贝拉克,农特龙,马尔芒德,洛特河畔新城,勒帕萨日,内拉克,通南斯,圣利夫拉德-叙尔-洛特,菲梅勒,比斯卡罗斯,圣保罗莱达克斯,塔尔诺斯,卡普布勒通,苏斯通,米米藏,圣樊尚-德蒂罗斯,比利亚尔,龙斯,莱斯卡尔,比耶尔,朱朗松,莫莱翁-利沙尔,圣帕莱,波尔多,梅里尼亚克,佩萨克,塔朗斯,维勒纳夫-多农,圣梅达尔-昂-雅勒,贝格勒,拉泰斯特-德比什,利布尔讷,勒布斯卡,格拉迪尼昂,瑟农,洛尔蒙,埃西讷,居让-梅斯特拉斯,弗卢瓦拉克,塞斯塔斯,布朗克福尔,昂巴雷斯-埃-拉格拉沃,布吕日,阿卡雄,昂代诺斯莱班,比加诺斯,莱斯帕尔-梅多克,波亚克,拉雷奥勒,巴扎斯,朗贡,布莱,圣富瓦拉格兰德,图卢兹,蒙彼利埃,尼姆,佩皮尼昂,贝济耶,蒙托邦,阿莱斯,塔布,卡尔卡松,纳博讷,卡斯特尔,罗德兹,塞特,科洛米耶,图尔讷弗耶,布拉尼亚克,米雷,普莱桑斯-迪-图什,屈尼欧,巴尔马,卡斯塔内-托洛桑,圣奥朗斯-德加姆维尔,拉蒙维尔-圣阿涅,圣让,吕尼翁,圣戈当,勒韦尔,欧什,孔东,弗勒朗斯,利勒茹尔丹,米朗德,莱克图尔,卢尔德,巴涅尔-德比戈尔,拉讷默藏,维克-昂-比戈尔,卡斯泰尔萨拉桑,穆瓦萨克,科萨德,蒙泰什,瓦朗斯达让,博蒙-德洛马涅,富瓦,帕米耶,圣日龙,拉沃拉内,米尔普瓦,塔拉斯孔-叙尔-阿列日,阿尔比,马扎梅,加亚克,格罗耶,拉沃尔,卡尔莫,圣叙尔皮斯拉普安特,米约,维勒弗朗什-德鲁埃格,圣阿夫里克,奥内勒沙托,德卡兹维尔,埃斯帕利永,卡奥尔,菲雅克,古尔东,苏亚克,格拉马,芒德,圣谢利达普谢,马尔沃若勒,朗戈涅,弗洛拉克三河,阿格德,吕内尔,弗龙蒂尼昂,卡斯泰尔诺勒莱兹,莫吉奥,拉特,瑞维尼亚克,圣让德韦达斯,克莱蒙莱罗,佩兹纳斯,洛代沃,贝达里约,拉格兰德莫特,帕拉瓦斯莱弗洛,阿莱斯,巴尼奥勒-叙尔-塞兹,博凯尔,圣吉勒,勒格鲁迪鲁瓦,艾格莫尔特,沃韦尔,蓬圣埃斯普里,于泽斯,安迪兹,勒维冈,利穆,卡斯特尔诺达里,莱济尼昂-科比耶尔,波尔拉努韦勒,锡让,阿热莱斯-叙尔-梅尔,卡内-昂-鲁西永,圣埃斯泰夫,圣西普里安,卡贝斯塔尼,里沃萨尔特,塞雷,普拉德,埃尔讷,勒索莱,邦马尔,马赛,尼斯,土伦,艾克斯(普罗旺斯),阿维尼翁,昂蒂布,戛纳,拉塞讷-叙尔-梅尔,弗雷瑞斯,阿尔勒,格拉斯,滨海卡涅,勒卡内,欧巴涅,马蒂格,伊斯特尔,萨隆-德普罗旺斯,耶尔,瓦洛里斯,圣洛朗迪瓦尔,拉西奥塔,维特罗勒,马里尼亚讷,加尔达讷,米拉马斯,莱佩讷-米拉博,阿洛什,波尔德布克,福斯-叙尔-梅尔,沙托勒纳尔,塔拉斯孔,罗尼亚克,贝尔莱唐,布克贝尔艾尔,普罗旺斯地区圣雷米,卡西,拉法尔莱索利维耶,普朗德屈克,特雷茨,奥里奥尔,菲沃,圣维克托雷,热姆诺斯,圣马丹德克罗,塞纳斯,拉巴邦,朗贝斯克,佩利萨讷,马勒莫尔,埃吉耶尔,圣沙马,拉罗克当泰龙,梅拉格,圣昂迪奥尔,诺沃,巴尔邦塔讷,格拉沃松,迈亚讷,莫萨讷莱萨尔皮耶,丰维耶伊,勒帕拉杜,莱博-德普罗旺斯,圣艾蒂安-迪格雷,布尔邦,莫里耶斯,萨朗-德普罗旺斯,格朗斯,科尔尼永-孔富,拉尼翁,圣米特雷莱朗帕尔,索塞莱潘,卡里勒鲁埃,昂叙埃斯-拉勒东讷,勒罗沃,日尼亚克拉内特,沙托讷夫-莱马蒂格,圣克鲁瓦,拉库罗讷,滨海圣玛丽,曼德里约-拉纳普勒,穆然,瓦尔博讷,比奥特,罗克福尔莱潘,拉科尔-叙尔-卢,卢普河畔图雷特,旺斯,圣让卡普费拉,博略-叙尔-梅尔,滨海自由城,埃兹,卡普代伊,博索莱伊,罗克布吕讷-卡普马丹,芒通,泰乌勒-叙尔-梅尔,佩戈马,奥里博-叙尔-锡亚涅,拉罗凯特-叙尔-锡亚涅,穆昂-萨尔图,巴尔-叙尔-卢,沙托讷夫-格拉斯,奥皮奥,勒鲁雷,圣塞泽尔-叙尔-锡亚涅,佩梅纳德,卡布里,斯佩拉塞德,圣瓦利耶-德蒂埃,孔特,德拉普,拉特里尼泰,圣安德烈-德拉罗什,图雷特-勒旺斯,法利孔,科洛马尔,卡斯塔尼耶,阿斯普勒蒙,卡罗斯,加蒂耶尔,勒布罗克,圣让内,拉戈德,圣保罗-德旺斯,德拉吉尼昂,圣拉斐尔,锡富尔莱普拉日,圣马克西姆,布里尼奥勒,圣马克西曼-拉圣博姆,罗克布吕讷-叙尔-阿尔让,勒吕克,拉瓦莱特-迪瓦尔,拉克罗,拉隆德-莱莫尔,博尔姆-莱米莫萨,勒拉旺杜,卡瓦莱尔-叙尔-梅尔,圣特罗佩,科戈兰,格里莫,普朗德拉图尔,维多邦,勒米,阿尔让河畔皮热,莱萨尔克,洛尔格,萨莱讷,欧普斯,巴尔若尔,里扬斯,圣扎卡里,南斯莱潘,图尔沃,加雷乌,屈埃尔,皮埃尔弗-迪瓦尔,索利耶蓬,索利耶图卡,索利耶维尔,拉法莱德,勒普拉代,卡尔凯拉讷,圣芒德里耶-叙尔-梅尔,奥利乌勒,萨纳里-叙尔-梅尔,邦多尔,圣西尔-叙尔-梅尔,勒博塞,勒卡斯泰莱,拉卡迪耶尔-达聚尔,埃沃诺斯,里布,锡涅,梅乌讷-莱蒙特里约,贝尔让蒂耶,卡尔努勒,皮尼昂,贡法龙,勒卡内-德莫尔,弗拉桑-叙尔-伊索勒,贝斯-叙尔-伊索勒,卡巴斯,勒托罗内,科朗斯,科蒂尼亚克,蒙福尔-叙尔-阿尔让,卡尔塞斯,昂特勒卡斯托,维尔克鲁瓦兹,图尔图,雷居斯,博迪昂,莱萨勒-叙尔-韦尔东,艾吉讷,特里冈斯,巴尔热姆,孔普斯-叙尔-阿尔蒂比,巴尔热蒙,克拉维耶,卡拉斯,菲加尼耶尔,蒙费拉,沙托杜布勒,昂皮斯,沙托韦尔,拉韦尔迪耶尔,瓦拉日,圣马丹-德帕利耶尔,埃斯帕龙,阿尔蒂格,普里耶尔,圣马克西曼,普尔西约,普里耶尔,奥利耶尔,布吕-奥里亚克,瑟永-苏尔斯-达尔让,圣瑞利安,吉纳瑟维斯,拉罗克布吕萨讷,马佐格,拉塞勒,维尔地区康普,福尔卡尔凯雷,圣阿纳斯塔西-叙尔-伊索勒,罗克巴龙,内乌勒,梅乌讷,屈埃尔,皮热维尔,斯特拉斯堡,梅斯,南锡,米卢斯,兰斯,科尔马,特鲁瓦,蒂永维尔,埃皮纳勒,沙隆-昂-香槟,沙勒维尔-梅济耶尔,圣迪耶-德孚日,凡尔登,巴勒迪克,吕内维尔,图勒,蓬塔穆松,圣阿沃尔德,福尔巴克,萨尔格米讷,萨尔堡,阿格诺,希尔蒂盖姆,伊尔基什-格拉芬斯塔登,塞莱斯塔,比什维莱尔,萨韦尔讷,奥伯奈,莫尔塞姆,圣路易,维特奈姆,伊尔扎克,里克赛姆,京格赛姆,盖布维莱尔,塞尔奈,坦恩,阿尔特基什,圣迪济耶,肖蒙,朗格勒,巴尔-叙尔-欧布,罗米伊-叙尔-塞纳,埃佩尔奈,维特里-勒弗朗索瓦,色当,勒泰勒,日韦,里尔,亚眠,鲁贝,图尔宽,敦刻尔克,加来,阿斯克新城,圣康坦,瓦朗谢讷,博韦,贡比涅,杜埃,布洛涅-叙尔-梅尔,阿拉斯,瓦特勒洛,马克-昂-巴勒尔,康布雷,朗斯,列万,莫伯日,拉马德莱娜,朗贝尔萨尔,阿芒蒂耶尔,库德凯尔克-布朗什,大桑特,格拉沃利讷,阿兹布鲁克,巴约勒,阿尔芒蒂耶尔,法什-蒂梅尼勒,龙尚,莱坎,瓦夫兰,欧布尔丹,洛斯,塞克兰,圣安德烈-莱里尔,马尔克,穆沃,邦迪埃,瓦斯克阿尔,克鲁瓦,埃姆,利斯-莱拉努瓦,勒尔,图夫莱尔,赛伊-莱拉努瓦,维莱姆斯,谢朗,拜雪,唐普勒沃,奥尔希,索曼,阿尼什,桑勒诺布勒,瓦济耶,德南,圣阿芒莱索,昂赞,马尔利,奥努瓦-莱瓦朗谢讷,布律埃-拉比西耶尔,埃南-博蒙,卡尔万,库里耶尔,阿维翁,梅里库尔,萨洛米讷,诺约勒-苏朗斯,阿尔克,圣奥梅尔,隆格内斯,埃塔普勒,贝尔克,勒图凯-巴黎普拉日,蒙特勒伊(加来海峡),阿布维尔,阿尔贝,佩罗讷,鲁瓦,蒙迪迪耶,科尔比,杜朗,克雷伊,桑利斯,尚蒂伊,诺让-叙尔-瓦兹,蒙塔泰尔,克雷皮-昂-瓦卢瓦,努瓦永,克莱蒙(瓦兹),梅吕,拉昂,苏瓦松,泰尔尼耶,绍尼,伊尔松,维莱-科特雷,沙托-蒂埃里,吉斯,圣但尼(法兰西岛),蒙特勒伊(塞纳-圣但尼),阿让特伊,布洛涅-比扬古,楠泰尔,维特里-叙尔-塞纳,克雷泰伊,塞纳河畔阿涅尔,库尔贝沃伊,凡尔赛,科隆布,欧奈苏布瓦,吕埃-马尔迈松,欧贝维利耶,尚皮尼-叙尔-马恩,圣莫尔德福塞,德朗西,伊西莱穆利诺,勒瓦卢瓦-佩雷,安东尼,努瓦西勒格朗,塞日,克利希,伊夫里-叙尔-塞纳,萨塞勒,潘坦,布朗-梅尼勒,丰特奈-苏布瓦,邦迪,埃夫里-库尔库罗讷,克拉马,萨特鲁维尔,博比尼,塞夫兰,科尔贝伊-埃松,阿尔福维尔,万塞讷,马西,莫城,蒙鲁日,马恩河畔尚,沙朗通勒蓬,圣日耳曼昂莱,普瓦西,默伦,谢勒,蓬托-孔博,萨维尼-勒唐普勒,比西-圣乔治,托尔西,拉尼-叙尔-马恩,库洛米耶,普罗万,枫丹白露,讷穆尔,蒙特罗-福约讷,坝马里莱利,孔布拉维尔,穆瓦西-克拉马耶尔,略桑,奥祖瓦尔-拉费里耶尔,鲁瓦西-昂-布里,格雷茨-阿曼维利耶,布里孔特罗贝尔,维勒帕里西,米特里-莫里,达马坦-昂-戈埃勒,克莱-苏伊,瓦雷斯-叙尔-马恩,努瓦谢勒,洛涅,马恩河畔韦尔,马恩河畔托尔西,马恩河畔圣蒂博,古韦尔讷,圣但尼(留尼汪),圣保罗(留尼汪),圣皮埃尔(留尼汪),勒唐蓬,圣安德烈(留尼汪),圣路易(留尼汪),勒波尔,圣约瑟夫(留尼汪),圣伯努瓦(留尼汪),圣玛丽(留尼汪),拉波塞西翁,圣勒,莱萨维龙,埃唐萨莱,小岛,圣菲利普,圣罗斯,萨拉济,锡拉奥斯,法兰西堡,勒拉芒坦,勒罗贝尔,舍尔歇,勒弗朗索瓦,圣约瑟夫(马提尼克),杜科,里维耶尔-皮洛特,里维耶尔-萨莱,圣玛丽(马提尼克),拉特里尼泰(马提尼克),勒马兰,圣吕斯,莱特鲁瓦-西莱,勒迪亚芒,卡宴,圣洛朗-迪马罗尼,库鲁,马图里,雷米尔-蒙若利,马库里亚,马里帕苏拉,马纳,阿帕图,格朗桑蒂,莱萨比姆,拜马欧,勒戈西耶,圣安娜(瓜德罗普),小堡,圣弗朗索瓦,勒穆勒,皮特尔角城,圣罗斯(瓜德罗普),拉芒坦(瓜德罗普),卡佩斯泰尔-贝洛,巴斯特尔,圣克洛德(瓜德罗普),古尔贝尔,三河(瓜德罗普),马穆楚,库恩古,宗古,登贝尼,萨达,班德雷莱,奇科尼,旺加尼,阿库阿,姆赞布罗,邦德拉布阿,希罗尼,卡尼-凯利,布埃尼,努美阿,蒙多尔,丹贝阿,帕伊塔,布赖尔,科内,波因迪米埃,利富,马雷,乌韦阿,法阿,帕皮提,普纳奥亚,皮拉埃,马希纳,帕埃阿,塔亚拉普-埃斯特,穆雷阿-迈奥,博拉博拉,赖阿特阿,瓦利斯和富图纳(马塔乌图),圣皮埃尔和密克隆(圣皮埃尔),圣巴泰勒米(居斯塔维亚),圣马丁(马里戈特)" },            { k: "japan", n: "日本·Japan", c: "🇯🇵 东亚二手仪器与行李托运区", s: "东京,横滨,大阪,名古屋,札幌,福冈,神户,川崎,京都,埼玉,广岛,仙台,千叶,北九州,堺市,新潟,滨松,熊本,相模原,冈山,静冈,船桥,鹿儿岛,川口,八王子,姬路,宇都宫,松山,东大阪,西宫,松户,市川,大分,仓敷,金泽,福山,尼崎,藤泽,柏市,町田,丰田市,高松,富山,长崎,岐阜,宫崎,横须贺,丰中,冈崎,一宫,长野,吹田,高崎,高槻,枚方,和歌山,奈良,川越,越谷,所泽,大津,磐城,前桥,旭川,郡山,高知,那霸,四日市,春日井,明石,久留米,盛冈,福岛,秋田,茨木,八尾,加古川,下关,水户,市原,佐世保,府中,青森,平冢,福井,佐贺,德岛,八户,函馆,山形,松江,鸟取,大垣,津市,铃鹿,松阪,伊势,桑名,伊贺,名张,龟山,尾鹫,熊野,鸟羽,志摩,员辨,大津,草津,彦根,长滨,近江八幡,东近江,甲贺,守山,栗东,野洲,湖南,高岛,米原,宇治,龟冈,舞鹤,福知山,城阳,长冈京,八幡,京田边,木津川,京丹后,向日,南丹,绫部,宫津,堺市,岸和田,丰中,池田,吹田,泉大津,高槻,贝冢,守口,枚方,茨木,八尾,泉佐野,富田林,寝屋川,河内长野,松原,大东,和泉,箕面,柏原,羽曳野,门真,摄津,高石,藤井寺,东大阪,泉南,四条畷,交野,大阪狭山,阪南,宝冢,伊丹,川西,三田,芦屋,丹波篠山,丹波,洲本,南淡路,淡路,丰冈,养父,朝来,赤穗,相生,龙野,宍粟,小野,加西,加东,西胁,三木,高砂,大和郡山,天理,橿原,生驹,香芝,樱井,五条,御所,葛城,宇陀,田边,新宫,海南,有田,御坊,纪之川,岩出,桥本,米子,仓吉,境港,出云,浜田,益田,大田,安来,江津,云南,津山,玉野,笠冈,井原,总社,高梁,新见,备前,濑户内,赤磐,真庭,美作,浅口,吴市,东广岛,尾道,廿日市,三原,三次,府中(广岛),庄原,大竹,竹原,安艺高田,江田岛,山口,宇部,周南,岩国,防府,山阳小野田,光市,下松,萩市,长门,柳井,美祢,鸣门,阿南,吉野川,阿波,美马,三好,小松岛,丸龟,三丰,观音寺,坂出,善通寺,赞岐,东香川,今治,新居滨,西条,四国中央,宇和岛,大洲,西予,伊予,八幡滨,东温,南国,四万十,香南,香美,土佐,须崎,宿毛,安艺,土佐清水,室户,北九州,久留米,饭冢,大牟田,春日,筑紫野,大野城,宗像,太宰府,糸岛,福津,行桥,八女,柳川,直方,田川,朝仓,小郡,古贺,中间,糟屋,宫若,嘉麻,浮羽,丰前,唐津,鸟栖,伊万里,武雄,小城,神埼,鹿岛,嬉野,多久,谏早,大村,佐世保,岛原,五岛,平户,松浦,对马,壹岐,云仙,南岛原,西海,八代,天草,玉名,宇城,山鹿,荒尾,菊池,合志,人吉,水俣,阿苏,宇土,上天草,别府,中津,佐伯,日田,宇佐,臼杵,丰后大野,由布,国东,竹田,杵筑,津久见,丰后高田,都城,延冈,日向,日南,小林,西都,串间,虾野,雾岛,鹿屋,萨摩川内,姶良,出水,日置,奄美,指宿,曾于,南九州市,南萨摩,伊佐,志布志,枕崎,阿久根,垂水,西之表,冲绳市,宇流麻,浦添,宜野湾,名护,糸满,丰见城,宫古岛,石垣,南城,八王子,立川,武藏野,三鹰,青梅,府中(东京),昭岛,调布,町田,小金井,小平,日野,东村山,国分寺,国立,福生,狛江,东大和,清濑,东久留米,武藏村山,多摩,稻城,羽村,秋留野,西东京,横须贺,平冢,镰仓,藤泽,小田原,茅崎,逗子,三浦,秦野,厚木,大和,伊势原,海老名,座间,南足柄,绫濑,熊谷,川口,行田,秩父,所泽,饭能,加须,本庄,东松山,春日部,狭山,羽生,鸿巢,深谷,上尾,草加,越谷,蕨市,户田,入间,朝霞,志木,和光,新座,桶川,久喜,北本,八潮,富士见,三乡,莲田,坂户,幸手,鹤岛,日高,吉川,富士见野,白冈,铫子,市川,船桥,馆山,木更津,松户,野田,茂原,成田,佐仓,东金,旭市,习志野,柏市,胜浦,市原,流山,八千代,我孙子,鸭川,镰谷,君津,富津,浦安,四街道,袖浦,八街,印西,白井,富里,南房总,匝瑳,香取,山武,夷隅,大网白里,日立,土浦,古河,石冈,结城,龙崎,下妻,常总,常陆太田,高萩,北茨城,笠间,取手,牛久,筑波,常陆那珂,鹿嶋,潮来,守谷,常陆大宫,那珂,筑西,坂东,稻敷,霞浦,樱川,神栖,行方,鉾田,筑波未来,小美玉,足利,栃木,佐野,鹿沼,日光,小山,真冈,大田原,矢板,那须盐原,樱市,那须乌山,下野,高崎,桐生,伊势崎,太田,沼田,馆林,涩川,藤冈,富冈,安中,绿市,长冈,三条,柏崎,新发田,小千谷,加茂,十日町,见附,村上,燕市,糸鱼川,妙高,五泉,上越,阿贺野,佐渡,鱼沼,南鱼沼,胎内,高冈,鱼津,冰见,滑川,黑部,砺波,小矢部,南砺,射水,七尾,小松,轮岛,珠洲,加贺,羽咋,河北市,白山,能美,野野市,敦贺,小滨,大野,胜山,鲭江,芦原,越前,坂井,甲府,富士吉田,都留,山梨,大月,韭崎,南阿尔卑斯,北杜,甲斐,笛吹,上野原,甲州,中央市,松本,上田,冈谷,饭田,诹访,须坂,小诸,伊那,驹根,中野,大町,饭山,茅野,盐尻,佐久,千曲,东御,安昙野,大垣,高山,多治见,关市,中津川,美浓,瑞浪,羽岛,惠那,美浓加茂,土岐,各务原,可儿,山县,瑞穗,飞驒,本巢,郡上,下吕,海津,沼津,热海,三岛,富士宫,伊东,岛田,富士,磐田,烧津,挂川,藤枝,御殿场,袋井,下田,裾野,湖西,伊豆,御前崎,菊川,伊豆之国,牧之原,丰桥,半田,春日井,丰川,津岛,碧南,刈谷,安城,西尾,蒲郡,犬山,常滑,江南,小牧,稻泽,新城,东海,大府,知多,知立,尾张旭,高滨,岩仓,丰明,日进,田原,爱西,清须,北名古屋,弥富,三好(爱知),海部,长久手,弘前,十和田,三泽,陆奥,津轻,平川,宫古,大船渡,花卷,北上,久慈,远野,一关,陆前高田,釜石,二户,八幡平,奥州,泷泽,石卷,盐釜,气仙沼,白石,名取,角田,多贺城,岩沼,登米,栗原,东松岛,大崎,富谷,能代,横手,大馆,男鹿,汤泽,鹿角,由利本庄,潟上,大仙,北秋田,仁贺保,仙北,米泽,鹤冈,酒田,新庄,寒河江,上山,村山,长井,天童,东根,尾花泽,南阳,会津若松,白河,须贺川,喜多方,相马,二本松,田村,南相马,伊达,本宫,小樽,室兰,钏路,带广,北见,夕张,岩见泽,网走,留萌,苫小牧,稚内,美呗,芦别,江别,赤平,纹别,士别,名寄,三笠,根室,千岁,泷川,砂川,歌志内,深川,富良野,登别,惠庭,伊达(北海道),北广岛,石狩,北斗" },            { k: "southkorea", n: "韩国·Korea", c: "🇰🇷 东亚物流与科研设备区", s: "首尔,釜山,仁川,大邱,大田,光州,蔚山,世宗,水原,高阳,龙仁,城南,华城,富川,安山,南杨州,安养,平泽,始兴,坡州,金浦,议政府,光明,光州(京畿),河南,军浦,乌山,利川,安城,九里,杨州,抱川,义王,骊州,东豆川,果川,春川,原州,江陵,东海,太白,束草,三陟,清州,忠州,堤川,天安,公州,保宁,牙山,瑞山,论山,鸡龙,唐津,全州,群山,益山,井邑,南原,金堤,木浦,丽水,顺天,罗州,光阳,浦项,庆州,金泉,安东,龟尾,荣州,永川,尚州,闻庆,庆山,昌原,晋州,统营,泗川,金海,密阳,巨济,梁山,济州,西归浦" },            { k: "singapore", n: "新加坡·Singapore", c: "🇸🇬 东南亚国际物流枢纽", s: "新加坡港,樟宜医疗城,裕廊,大士,乌节路" },            { k: "switzerland", n: "瑞士·Switzerland", c: "🇨🇭 欧洲精密仪器与实验室区", s: "苏黎世,日内瓦,巴塞尔,洛桑,伯尔尼,温特图尔,卢塞恩,圣加仑,卢加诺,比尔,图恩,贝林佐纳,柯尼茨,弗里堡,沙夫豪森,拉绍德封,库尔,乌斯特,锡永,韦尔涅,纳沙泰尔,朗西,伊韦尔东,拉珀斯维尔-约纳,埃门,楚格,迪本多夫,克里恩斯,迪蒂孔,弗劳恩费尔德,韦茨孔,蒙特勒,霍尔根,巴尔,迈林根,迈伦,韦登斯维尔,阿劳,克罗伊茨林根,维尔(圣加仑),卡尔鲁日,沃伦,阿连,里恩,沃韦,布尔,布拉赫,克洛滕,索洛图恩,奥尔滕,戈绍,宁永,沃尔克茨维尔,普拉特恩,贝特,格伦兴,阿德利斯维尔,巴登,塔尔维尔,奥普菲孔,弗赖恩巴赫,格朗,库斯纳赫特,雷根斯多夫,施利伦,莫尔日,阿邦,阿尔邦,阿姆里斯维尔,罗曼斯霍恩,魏因费尔登,布赫斯,阿尔特施泰滕,弗拉维尔,乌茨维尔,瓦特维尔,巴特拉加茨,萨尔甘斯,梅尔斯,瓦伦施塔特,海尔布鲁格,迪波尔绍,维德瑙,黑里绍,托伊芬,阿彭策尔,格拉鲁斯,施维茨,艾因西德伦,屈斯纳赫特,阿特,布伦嫩,阿尔特多夫,施坦斯,萨尔嫩,恩格尔贝格,林茨(瑞士),利斯塔尔,穆滕茨,宾宁根,慕尼黑施泰因,阿尔施维尔,赖纳赫,上维尔,埃施,劳芬,德莱蒙,波朗特吕,穆捷,圣伊米耶,塔万讷,特拉梅朗,比伦(伯尔尼),尼道,利斯,布格多夫,朗根塔尔,赫佐根布赫塞,穆里(伯尔尼),伊蒂根,奥斯特蒙迪根,沃布,贝尔普,米辛根,施皮茨,因特拉肯,格林德瓦,劳特布龙嫩,茨魏西门,格施塔德,萨嫩,阿德尔博登,坎德施泰格,布里格,菲斯普,采尔马特,萨斯费,谢尔,马蒂尼,蒙泰,圣莫里斯,韦尔比耶,克兰-蒙大拿,洛伊克巴德,艾格勒,贝克斯,维拉尔-叙尔-奥隆,莱迪亚布勒雷,沙托代克斯,罗勒,格朗日,普里,吕特里,屈利,帕耶讷,穆东,阿旺什,埃斯塔瓦耶,莫拉,比勒(弗里堡),沙泰尔-圣但尼,罗蒙,居米利,马利,维拉尔-叙尔-格拉讷,勒洛克勒,瓦勒德吕兹,瓦勒德特拉韦尔,布德里,科隆比耶,塞尔涅,梅兰,奥内,卡鲁日,谢讷-布热里,谢讷-布尔,托内,科洛尼,科尔西耶,韦尔苏瓦,贝尔维,普雷尼-尚贝西,大萨科内,洛迦诺,阿斯科纳,门德里西奥,基亚索,比亚斯卡,艾罗洛,法伊多,达沃斯,圣莫里茨,阿罗萨,克洛斯特斯,伦策海德,弗利姆斯,拉克斯,伊兰茨,图西斯,波斯基亚沃,蓬特雷西纳,萨梅丹,策尔内茨,施库尔,罗尔沙赫,戈尔达赫,海登,瓦尔岑豪森,特罗根,盖斯,布吕勒,施泰因(阿彭策尔),伦茨堡,布鲁格,楚尔察赫,莱茵费尔登(瑞士),默林,弗里克,拉芬堡,齐芬,锡萨赫,盖尔特金登,瓦尔登堡,巴尔斯塔尔,伦格瑙,贝特拉赫,比伯里斯特,格拉特费尔登,埃格利绍,安德尔芬根,费拉尔托夫,普费菲孔(苏黎世),欣维尔,吕蒂(苏黎世),瓦尔德(苏黎世),埃格,毛尔,格赖芬塞,费伦巴赫,巴塞尔斯多夫,瓦利塞伦,温迪施,图尔吉,下西根塔尔,上西根塔尔,韦廷根,诺伊恩霍夫,施普赖滕巴赫,基尔希多夫,措芬根,奥夫特林根,罗特里斯特,阿堡,穆里(阿尔高),布雷姆加滕,梅林根,莱茵河畔施泰因,诺伊豪森,塔英根,哈劳,施莱特海姆,威廉姆斯堡,苏尔塞,霍赫多夫,威利绍,沃胡森,恩特勒布赫,罗滕堡(卢塞恩),埃比孔,梅根,霍夫,布赫赖恩,因维尔,吉西孔,根根巴赫,格朗日(沃州),科索奈,奥尔布,瓦洛布,圣克鲁瓦,勒桑捷,勒布拉叙,拉萨拉,埃沙朗,奥龙,克里西耶,勒南,埃屈布朗,沙瓦讷-普雷-勒南,圣叙尔皮斯,比西尼,普利(沃州),派伊,布洛奈,圣莱日耶-拉希耶萨,沙尔多讷,科尔索,容尼,拉图尔-德佩,维勒讷夫(沃州)罗马,米兰,那不勒斯,都灵,巴勒莫,热那亚,博洛尼亚,佛罗伦萨,巴里,卡塔尼亚,威尼斯,维罗纳,墨西拿,帕多瓦,的里雅斯特,布雷西亚,帕尔马,塔兰托,普拉托,摩德纳,雷焦卡拉布里亚,雷焦艾米利亚,佩鲁贾,拉韦纳,里窝那,卡利亚里,福贾,里米尼,萨莱诺,费拉拉,萨萨里,拉蒂纳,焦亚陶罗,蒙扎,锡拉库萨,佩斯卡拉,贝加莫,弗利,特伦托,维琴察,特尔尼,博尔扎诺,诺瓦拉,皮亚琴察,安科纳,安德里亚,乌迪内,阿雷佐,切塞纳,莱切,佩萨罗,巴列塔,亚历山德里亚,拉斯佩齐亚,皮斯托亚,比萨,卡坦扎罗,圭多尼亚,卢卡,布林迪西,托雷德尔格雷科,科莫,特雷维索,布斯托阿西齐奥,马尔萨拉,格罗塞托,塞斯托-圣乔瓦尼,波佐利,瓦雷泽,菲乌米奇诺,卡索里亚,阿斯蒂,切里尼奥拉,热拉,阿普里利亚,克雷莫纳,帕维亚,拉古萨,夸尔图圣埃莱娜,拉梅齐亚泰尔梅,马萨,特拉帕尼,科森扎,波坦察,卡斯特拉马雷迪斯塔比亚,阿夫拉戈拉,维泰博,卡尔塔尼塞塔,维亚雷焦,法诺,萨沃纳,马泰拉,阿格里真托,贝内文托,克罗托内,阿尔盖罗,奥尔比亚,圣雷莫,蒙特卡蒂尼泰尔梅,阿马尔菲,索伦托,卡普里,科尔蒂纳丹佩佐" },            { k: "australia", n: "澳大利亚·Australia", c: "🇦🇺 大洋洲行李与商用设备区", s: "悉尼,墨尔本,布里斯班,珀斯,阿德莱德,堪培拉" },            { k: "italy", n: "意大利·Italy", c: "🇮🇹 欧洲工业设备与医疗区", s: "米兰,罗马,热那亚,都灵,博洛尼亚,佛罗伦萨" },            { k: "netherlands", n: "荷兰·Netherlands", c: "🇳🇱 荷兰物流与二手机械区", s: "阿姆斯特丹,鹿特丹,海牙,乌得勒支,埃因霍温" }        ];
+        var cityDatabase = {};        for (var idx = 0; idx < countryConfigList.length; idx++) {            var item = countryConfigList[idx];            var cityArr = item.s.split(",");            var cnName = item.n.split("·")[0];                        var countryImgs = [                pexelsImages[idx % pexelsImages.length],                pexelsImages[(idx + 3) % pexelsImages.length],                pexelsImages[(idx + 7) % pexelsImages.length]            ];
+            cityDatabase[item.k] = {                name: item.n,                cnName: cnName,                tagline: item.n + " 回国行李、二手设备、医疗与实验室器械寄中国服务中心",                country: item.c,                schools: item.s,                cityList: cityArr,                images: countryImgs,                desc: "专注将" + cnName + "（" + cityArr.slice(0, 4).join("、") + "等城市）的回国行李、二手工业/科研设备、医疗器械与实验室仪器安全合规寄回中国。提供上门提货、专业木箱打包、海关报关与国内派送到门服务。"            };        }
+        var CURRENT_CITY_KEY = "usa";        var CURRENT_SUB_CITY = "ALL";        var currentCityData = cityDatabase[CURRENT_CITY_KEY];        var currentPage = 1;        var pageSize = 200;
+        var serviceTypes = [            "回国行李与私人物品托运 (箱子/家具)",            "工业与商用二手设备回国 (机械/电子)",            "高端医疗仪器与手术器械 (CT/显微镜)",            "高校与科研实验室器械 (PCR/离心机)"        ];
+        var productNames = [            "【留学生/移民回国行李海运拼箱】纸箱、衣物、私人物品与自用家电门到门专线",            "【国外工业/商业二手设备回国】二手数控机床、电子生产线、自动化设备海关合规清关",            "【进口医用磁共振MRI/手术显微镜】海外实验室精密仪器真空防潮包装与空运回国",            "【高校实验室生化分析仪/PCR仪】低温离心机、基因扩增仪冷链温控与国内派送",            "【牙科诊所整体设备/超声波诊断仪】医疗器械专业抗震木箱定制与双清包税代理",            "【海外个人回国大件家具托运】沙发、床垫、钢琴及贵重私人物品海运直达"        ];
+        var productCargoDetails = [            "承运物品规格：超大纸箱、行李箱、日常衣物、书籍及自用非商用个人物品拼箱托运",            "承运物品规格：各类工业二手机械、自动化生产线、光学与电子测试二手设备（含装柜与商检）",            "承运物品规格：蔡司/莱卡手术显微镜、大型影像扫描设备、高压发生器及光学镜头防震包装",            "承运物品规格：实验室离心机、液相色谱仪、全自动生化分析仪及各类科研电子耗材",            "承运物品规格：口腔CT、综合治疗椅、ICU监护仪及各类精密医用电子组件",            "承运物品规格：家庭实木家具、乐器、钢琴及大件私人物品定制免熏蒸木箱"        ];
+        var originPorts = ["纽约JFK港口/机场", "洛杉矶长滩港", "法兰克福空港", "东京成田港", "伦敦希思罗港", "新加坡樟宜港", "温哥华国际港", "苏黎世空港"];
+        window.getTotalCount = function() {            return 3299000;        };
+        window.getPropertyByIndex = function(i) {            var sType = serviceTypes[i % serviceTypes.length];            var pTitle = productNames[i % productNames.length];            var pCargo = productCargoDetails[i % productCargoDetails.length];            var oPort = originPorts[i % originPorts.length];                        var img = pexelsImages[i % pexelsImages.length];
+            var cList = currentCityData.cityList;            var targetCity = (CURRENT_SUB_CITY !== "ALL") ? CURRENT_SUB_CITY : cList[i % cList.length];
+            var fullTitle = "[" + currentCityData.cnName + "·" + targetCity + "] " + pTitle + " #" + (i + 1);            return {                id: i + 1,                title: fullTitle,                city: currentCityData.cnName + "·" + targetCity,                targetCity: targetCity,                originPort: oPort,                cargoInfo: pCargo,                price: 150 + (i * 23) % 2500,                rating: (4.92 + (i % 8) * 0.01).toFixed(2),                image: img,                type: sType,                description: "【" + oPort + " 直发中国 · " + currentCityData.cnName + "·" + targetCity + "】" + pCargo + "。到位速递专项网点 #" + (i + 1) + " 提供海外专业上门提货、防震木箱打包、海关正规报关及国内三甲医院、高校实验室或住宅派送到门服务。"            };        };
+        function initWebsite() {            initCitySwitcher();            initSubCitySwitcher();            updatePageMetadata();            renderPaginatedProperties();            renderButtons();        }
+        function initCitySwitcher() {            var switcher = document.getElementById('global-city-switcher');            var btnBox = document.getElementById('country-buttons-box');            var keys = Object.keys(cityDatabase);
+            var selectHtml = "";            var btnsHtml = "";            for (var i = 0; i < keys.length; i++) {                var k = keys[i];                var d = cityDatabase[k];                var isSel = (k === CURRENT_CITY_KEY) ? "selected" : "";                selectHtml += '<option value="' + k + '" ' + isSel + '>' + (i + 1) + '. ' + d.name + '</option>';
+                var btnClass = (k === CURRENT_CITY_KEY)                    ? "bg-red-600 text-white border-red-600 shadow-sm"                    : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-red-50 hover:text-red-600";                btnsHtml += '<button onclick="switchCity(\'' + k + '\')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ' + btnClass + '">' + (i + 1) + '.' + d.cnName + '</button>';            }
+            if (switcher) switcher.innerHTML = selectHtml;            if (btnBox) btnBox.innerHTML = btnsHtml;        }
+        function initSubCitySwitcher() {            var subSwitcher = document.getElementById('sub-city-switcher');            var cityBtnBox = document.getElementById('city-buttons-box');            var cityTitle = document.getElementById('city-buttons-title');            var cList = currentCityData.cityList;
+            if (cityTitle) {                cityTitle.innerHTML = '⚓ ' + currentCityData.cnName + '覆盖主要城市与站点（共 ' + cList.length + ' 城，点击筛选该城专项服务）：';            }
+            var subHtml = '<option value="ALL" ' + (CURRENT_SUB_CITY === "ALL" ? "selected" : "") + '>' + currentCityData.cnName + '全境所有城市 (' + cList.length + '城)</option>';            var cBtnsHtml = '<button onclick="switchSubCity(\'ALL\')" class="px-3 py-1 rounded-full text-xs font-bold transition ' + (CURRENT_SUB_CITY === "ALL" ? "bg-rose-600 text-white shadow-sm" : "bg-gray-100 text-gray-700 hover:bg-gray-200") + '">全部' + currentCityData.cnName + '城市</button>';
+            for (var i = 0; i < cList.length; i++) {                var cName = cList[i];                var sel = (CURRENT_SUB_CITY === cName) ? "selected" : "";                subHtml += '<option value="' + cName + '" ' + sel + '>' + currentCityData.cnName + ' · ' + cName + '</option>';
+                var activeCls = (CURRENT_SUB_CITY === cName)                    ? "bg-rose-600 text-white shadow-sm"                    : "bg-gray-100 text-gray-700 hover:bg-rose-50 hover:text-rose-600";                cBtnsHtml += '<button onclick="switchSubCity(\'' + cName + '\')" class="px-3 py-1 rounded-full text-xs font-bold transition ' + activeCls + '">' + cName + '</button>';            }
+            if (subSwitcher) subSwitcher.innerHTML = subHtml;            if (cityBtnBox) cityBtnBox.innerHTML = cBtnsHtml;        }
+        function switchCity(cityKey) {            if (!cityDatabase[cityKey]) return;            CURRENT_CITY_KEY = cityKey;            CURRENT_SUB_CITY = "ALL";            currentCityData = cityDatabase[CURRENT_CITY_KEY];            currentPage = 1;
+            document.getElementById('hero-section').style.display = 'block';            document.getElementById('list-view-box').style.display = 'block';            document.getElementById('detail-view-box').style.display = 'none';
+            initCitySwitcher();            initSubCitySwitcher();            updatePageMetadata();            renderPaginatedProperties();        }
+        function switchSubCity(subCityName) {            CURRENT_SUB_CITY = subCityName;            currentPage = 1;
+            document.getElementById('hero-section').style.display = 'block';            document.getElementById('list-view-box').style.display = 'block';            document.getElementById('detail-view-box').style.display = 'none';
+            initSubCitySwitcher();            updatePageMetadata();            renderPaginatedProperties();        }
+        function updatePageMetadata() {            var subLabel = (CURRENT_SUB_CITY === "ALL") ? "全境行李与设备网点" : CURRENT_SUB_CITY;            document.getElementById("page-title").textContent = currentCityData.cnName + subLabel + "回国行李、二手设备、医疗与实验室器械寄中国服务中心";            document.getElementById("nav-brand-title").textContent = currentCityData.cnName + "回国寄递中心";            document.getElementById("header-country-tag").textContent = currentCityData.country;            document.getElementById("hero-badge").textContent = currentCityData.cnName + "行李、设备与器械安全寄回中国首选服务商";            document.getElementById("hero-title").textContent = currentCityData.cnName + "【" + subLabel + "】全品类回国寄递专线";            document.getElementById("hero-desc").textContent = currentCityData.desc;            document.getElementById("hero-bg-img").src = currentCityData.images[0];            document.getElementById("search-city-label").textContent = "当前发货地：" + currentCityData.cnName + " · " + subLabel;            document.getElementById("section-heading").textContent = currentCityData.cnName + "【" + subLabel + "】行李、二手设备与医疗实验室器械回国专线";            document.getElementById("footer-schools").textContent = "本国覆盖城市与发货网点：" + currentCityData.schools;        }
+        function renderPaginatedProperties() {            var filterEl = document.getElementById('filter-type');            var filterVal = filterEl ? filterEl.value : "";
+            var totalCount = window.getTotalCount();            var totalPages = Math.ceil(totalCount / pageSize);            if (currentPage > totalPages) currentPage = 1;
+            var currentList = [];            var startIndex = (currentPage - 1) * pageSize;            var step = 0;
+            while (currentList.length < pageSize && step < 5000) {                var item = window.getPropertyByIndex((startIndex + step) % totalCount);                if (!filterVal || item.type === filterVal) {                    currentList.push(item);                }                step++;            }
+            document.getElementById('property-count').textContent = totalCount;            document.getElementById('total-pages-label').textContent = totalPages;
+            renderPropertiesGrid(currentList);            renderPaginationControls(totalPages);        }
+        function renderPropertiesGrid(list) {            var grid = document.getElementById('properties-grid');            if (!grid) return;                        var html = "";            for (var i = 0; i < list.length; i++) {                var p = list[i];                html += '<div onclick="openLowLevelPage(' + p.id + ')" class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group flex flex-col">' +                    '<div class="relative h-52 overflow-hidden bg-gray-100">' +                        '<img src="' + p.image + '" alt="' + p.title + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">' +                        '<span class="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-gray-900 text-xs font-bold px-2.5 py-1 rounded-full shadow">📍 ' + p.city + '</span>' +                        '<span class="absolute top-3 right-3 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow">★ ' + p.rating + '</span>' +                        '<span class="absolute bottom-2 left-2 bg-gray-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">✈️ ' + p.originPort + '</span>' +                    '</div>' +                    '<div class="p-5 flex-1 flex flex-col justify-between">' +                        '<div>' +                            '<div class="text-xs font-bold text-red-600 mb-1">' + p.type + '</div>' +                            '<h3 class="font-bold text-gray-900 line-clamp-2 mb-2 group-hover:text-red-600 transition text-sm">' + p.title + '</h3>' +                            '<p class="text-xs text-gray-600 bg-gray-50 p-2.5 rounded-xl border border-gray-100 line-clamp-3 mb-4">' + p.cargoInfo + '</p>' +                        '</div>' +                        '<div class="flex items-center justify-between pt-3 border-t border-gray-100">' +                            '<div>' +                                '<span class="text-lg font-black text-red-600">¥' + p.price + '</span>' +                                '<span class="text-xs text-gray-400"> 起/公斤或整机</span>' +                            '</div>' +                            '<span class="text-xs text-rose-600 font-semibold">✓ 双清包税派送</span>' +                        '</div>' +                    '</div>' +                '</div>';            }            grid.innerHTML = html;        }
+        function openLowLevelPage(id) {            var p = window.getPropertyByIndex(id - 1);            if (!p) return;
+            document.getElementById('hero-section').style.display = 'none';            document.getElementById('list-view-box').style.display = 'none';            var detailBox = document.getElementById('detail-view-box');            detailBox.style.display = 'block';
+            detailBox.innerHTML = '<div class="mb-6">' +                    '<button onclick="goToHome()" class="inline-flex items-center text-xs font-bold bg-white border border-gray-200 px-4 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 shadow-sm transition cursor-pointer">' +                        '← 返回 ' + currentCityData.cnName + ' 全品类寄回专线列表' +                    '</button>' +                '</div>' +                '<div class="bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-xl grid grid-cols-1 lg:grid-cols-2 gap-10">' +                    '<div class="space-y-4">' +                        '<div class="relative h-80 sm:h-96 rounded-2xl overflow-hidden shadow-md">' +                            '<img src="' + p.image + '" alt="' + p.title + '" class="w-full h-full object-cover">' +                            '<span class="absolute top-4 left-4 bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow">★ ' + p.rating + ' / 5.0 全球合规金牌专线</span>' +                        '</div>' +                        '<div class="grid grid-cols-3 gap-3 text-center">' +                            '<div class="bg-gray-50 p-3 rounded-xl border border-gray-100">🛡️<div class="text-xs font-bold mt-1">正规海关报关</div></div>' +                            '<div class="bg-gray-50 p-3 rounded-xl border border-gray-100">🏠<div class="text-xs font-bold mt-1">国内派送到门</div></div>' +                            '<div class="bg-gray-50 p-3 rounded-xl border border-gray-100">📦<div class="text-xs font-bold mt-1">专业防震木箱</div></div>' +                        '</div>' +                    '</div>' +                    '<div class="flex flex-col justify-between space-y-6">' +                        '<div>' +                            '<span class="inline-block bg-red-50 text-red-600 text-xs font-extrabold px-3 py-1 rounded-full mb-2">' + p.city + ' · ' + p.originPort + '直发</span>' +                            '<h1 class="text-2xl sm:text-3xl font-black text-gray-900 mb-4">' + p.title + '</h1>' +                            '<p class="text-gray-600 text-sm leading-relaxed mb-4">' + p.description + '</p>' +                            '<div class="bg-gray-50 border border-gray-200 p-4 rounded-2xl mb-4 text-xs space-y-2">' +                                '<div><strong>寄送分类：</strong>' + p.type + '</div>' +                                '<div><strong>海外起运港：</strong>' + p.originPort + '（支持全境上门提货与专业装箱）</div>' +                                '<div><strong>目的收货地：</strong>中国大陆各大城市、居民住宅、工厂、医院与科研实验室</div>' +                                '<div><strong>物品/设备明细：</strong>' + p.cargoInfo + '</div>' +                            '</div>' +                            '<div class="bg-red-50 border border-red-100 p-4 rounded-2xl mb-6">' +                                '<h4 class="text-xs font-bold text-red-900 uppercase tracking-wide mb-1">ℹ️ ' + p.city + ' 回国寄递全流程保障说明</h4>' +                                '<p class="text-xs text-red-700">涵盖海外上门打包、二手设备无损装柜、精密医疗与实验室仪器恒温防震木箱定制、进出口双清关、国际海运空运及国内专车派送至最终收货点。</p>' +                            '</div>' +                        '</div>' +                        '<div class="border-t border-gray-100 pt-6 flex items-center justify-between">' +                            '<div>' +                                '<span class="text-3xl font-black text-red-600">¥' + p.price + '</span>' +                                '<span class="text-xs text-gray-400"> 起/公斤或整机报价</span>' +                            '</div>' +                            '<button onclick="window.open(\'https://www.donlk.com/index888.html\', \'_blank\')" class="bg-red-600 hover:bg-red-700 text-white font-extrabold px-8 py-4 rounded-2xl shadow-xl transition flex items-center text-sm cursor-pointer">' +                                '📞 预约 ' + p.city + ' 寄送服务' +                            '</button>' +                        '</div>' +                    '</div>' +                '</div>';
+            window.scrollTo({ top: 0, behavior: 'smooth' });        }
+        function goToHome() {            document.getElementById('detail-view-box').style.display = 'none';            document.getElementById('hero-section').style.display = 'block';            document.getElementById('list-view-box').style.display = 'block';        }
+        function renderPaginationControls(totalPages) {            var container = document.getElementById('pagination-container');            if (!container) return;            if (totalPages <= 1) { container.innerHTML = ''; return; }
+            var html = '<button onclick="changePage(' + (currentPage - 1) + ')" ' + (currentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 bg-white border rounded-lg text-xs font-medium"' : 'class="px-3 py-1.5 bg-white border rounded-lg text-xs font-medium hover:bg-gray-50 cursor-pointer"') + '>上一页</button>';                            var startPage = Math.max(1, currentPage - 3);            var endPage = Math.min(totalPages, startPage + 6);            if (endPage - startPage < 6) {                startPage = Math.max(1, endPage - 6);            }
+            if (startPage > 1) {                html += '<button onclick="goToPage(1)" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-medium hover:bg-gray-50 cursor-pointer">1</button>';                if (startPage > 2) html += '<span class="px-2 text-gray-400">...</span>';            }
+            for (var i = startPage; i <= endPage; i++) {                var btnCls = (currentPage === i) ? 'bg-red-600 text-white shadow-md' : 'bg-white border hover:bg-gray-50';                html += '<button onclick="goToPage(' + i + ')" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer ' + btnCls + '">' + i + '</button>';            }
+            if (endPage < totalPages) {                if (endPage < totalPages - 1) html += '<span class="px-2 text-gray-400">...</span>';                html += '<button onclick="goToPage(' + totalPages + ')" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-medium hover:bg-gray-50 cursor-pointer">' + totalPages + '</button>';            }
+            html += '<button onclick="changePage(' + (currentPage + 1) + ')" ' + (currentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 bg-white border rounded-lg text-xs font-medium"' : 'class="px-3 py-1.5 bg-white border rounded-lg text-xs font-medium hover:bg-gray-50 cursor-pointer"') + '>下一页</button>';            container.innerHTML = html;        }
+        function changePage(page) {            var totalPages = Math.ceil(window.getTotalCount() / pageSize);            if (page < 1 || page > totalPages) return;            currentPage = page;            renderPaginatedProperties();            window.scrollTo({ top: 500, behavior: 'smooth' });        }
+        function goToPage(page) {            currentPage = page;            renderPaginatedProperties();            window.scrollTo({ top: 500, behavior: 'smooth' });        }
+        function filterProperties() {            currentPage = 1;            renderPaginatedProperties();        }
+        function renderButtons() {            var grid = document.getElementById('buttons-grid');            if (!grid) return;            var html = '';            for (var i = 1; i <= 3299; i++) {                html += '<a href="' + i + '.html" class="btn-item" target="_blank" title="全球全品类寄回分站 ' + i + '">' + i + '.物流站</a>';            }            grid.innerHTML = html;        }
+        function filterButtons() {            var keyword = document.getElementById('btn-search').value.toLowerCase().trim();            var buttons = document.getElementById('buttons-grid').getElementsByClassName('btn-item');            for (var i = 0; i < buttons.length; i++) {                var text = buttons[i].textContent.toLowerCase();                if (text.indexOf(keyword) !== -1) {                    buttons[i].style.display = 'flex';                } else {                    buttons[i].style.display = 'none';                }            }        }
+        window.onload = initWebsite;        initWebsite();    </script></body></html>
+
+<!-- 🚨 完美融合版：到位速递 / 到位国际 品牌中央小窗口弹窗 🚨 -->
+<div id="dw_absolute_small_popup" style="display: none; position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; z-index: 9999999 !important; background: rgba(10, 2, 3, 0.75) !important; backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; align-items: center !important; justify-content: center !important; padding: 16px !important; box-sizing: border-box !important;">
+    <div id="dw_small_box_body" style="position: relative !important; width: 100% !important; max-width: 480px !important; background: linear-gradient(135deg, #1a0507 0%, #090102 100%) !important; border: 1px solid rgba(220, 38, 38, 0.4) !important; border-radius: 24px !important; padding: 32px 24px !important; color: #ffffff !important; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(220, 38, 38, 0.15) !important; box-sizing: border-box !important; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; transform: scale(0.9); opacity: 0; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease-out !important;">
+        
+        <button onclick="document.body.style.setProperty('overflow','auto','important'); this.closest('#dw_absolute_small_popup').remove();" style="position: absolute !important; top: 18px !important; right: 18px !important; width: 32px !important; height: 32px !important; border-radius: 50% !important; background: rgba(255,255,255,0.06) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: #94a3b8 !important; font-size: 15px !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; font-weight: bold !important; z-index: 10000000 !important; padding: 0 !important; line-height: 1 !important; transition: all 0.2s !important;" onmouseover="this.style.background='#dc2626';this.style.color='#fff';" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='#94a3b8';">✕</button>
+
+        <div style="text-align: center !important; margin-bottom: 22px !important;">
+            <span style="background: #dc2626 !important; color: #ffffff !important; font-size: 10px !important; font-weight: bold !important; padding: 4px 12px !important; border-radius: 50px !important; text-transform: uppercase !important; letter-spacing: 1.5px !important; display: inline-block !important; box-shadow: 0 2px 6px rgba(220,38,38,0.4) !important;">24/7 Live Support</span>
+            <h2 style="font-size: 20px !important; font-weight: 800 !important; margin: 12px 0 6px 0 !important; color: #ffffff !important; letter-spacing: -0.02em !important; line-height: 1.3 !important;">联系我们与专属物流专家</h2>
+            <p style="color: #cbd5e1 !important; font-size: 12px !important; margin: 0 !important; line-height: 1.5 !important;">到位速递 / 到位国际 全球行李、二手设备与医疗实验室器械合规咨询。</p>
+        </div>
+
+        <div style="display: flex !important; flex-direction: column !important; gap: 14px !important;">
+            <div style="display: flex !important; align-items: center !important; background: rgba(255,255,255,0.03) !important; padding: 12px 14px !important; border-radius: 14px !important; border: 1px solid rgba(220, 38, 38, 0.2) !important; box-sizing: border-box !important;">
+                <div style="background: #ffffff !important; padding: 5px !important; border-radius: 10px !important; margin-right: 14px !important; flex-shrink: 0 !important; display: inline-block !important;">
+                    <img src="https://cdn.pixabay.com/photo/2026/10/30/01/32/01-32-28-109_640.jpg" alt="官方微信客服二维码" style="width: 64px !important; height: 64px !important; display: block !important; object-fit: contain !important; border: none !important;">
                 </div>
-            </div>
-            
-            <div class="space-y-4 text-xs">
-                <div>
-                    <label class="block font-semibold text-gray-700 mb-1">物品重量 (kg)</label>
-                    <input type="number" id="calc-weight" value="5" min="1" max="500" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none">
-                </div>
-                <div>
-                    <label class="block font-semibold text-gray-700 mb-1">服务类型</label>
-                    <select id="calc-type" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none cursor-pointer">
-                        <option value="express">同城急送 (Same-Day)</option>
-                        <option value="moving">留学生行李搬家</option>
-                        <option value="air">加美跨境转运专线</option>
-                        <option value="b2b">商业大宗与清关配送</option>
-                    </select>
-                </div>
-                <div class="bg-orange-50 border border-orange-100 p-4 rounded-xl text-center">
-                    <span class="text-gray-600 block mb-1">预计测算费用：</span>
-                    <span id="calc-result" class="text-2xl font-black text-orange-600">$25.00 CAD</span>
+                <div style="text-align: left !important;">
+                    <span style="font-size: 11px !important; font-weight: bold !important; color: #fca5a5 !important;">📱 微信扫码直接直联客服</span>
+                    <p style="font-size: 12px !important; color: #f8fafc !important; margin: 4px 0 0 0 !important; font-weight: 500 !important;">微信号：<span style="color: #f87171 !important; font-size: 14px !important; font-weight: bold !important;">fundes</span></p>
                 </div>
             </div>
 
-            <div class="mt-6 flex space-x-3">
-                <button onclick="calculateCost()" class="flex-1 bg-gray-900 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-xs transition cursor-pointer">重新计算</button>
-                <button onclick="closeModal('estimator-modal')" class="px-5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-xl text-xs transition cursor-pointer">完成</button>
+            <div style="background: rgba(0, 0, 0, 0.3) !important; padding: 12px 14px !important; border-radius: 14px !important; border: 1px solid rgba(255,255,255,0.06) !important; font-size: 11px !important; line-height: 1.7 !important; text-align: left !important; box-sizing: border-box !important;">
+                <div style="color: #fca5a5 !important; font-weight: 700 !important; margin-bottom: 4px !important; display: flex !important; align-items: center !important;">
+                    <span style="margin-right: 6px !important; font-size: 13px !important;">☎️</span> 全球业务热线 (24小时值班)
+                </div>
+                <div style="color: #94a3b8 !important;">
+                    <div>🇨🇦 <strong>蒙特利尔总线：</strong>+1 (438) 228-7888</div>
+                    <div>🇺🇸 <strong>纽约业务热线：</strong>+1 (917) 621-0118</div>
+                    <div>🇨🇦 <strong>温哥华办事处：</strong>+1 (778) 383-2208</div>
+                    <div>📧 <strong>欧洲专属客服：</strong>+372 81524808</div>
+                </div>
             </div>
+
+            <a href="https://tawk.to/chat/61d24aa080b2296cfdd4bcf7/1foen70rk" target="_blank" style="display: block !important; text-align: center !important; background: #dc2626 !important; color: #ffffff !important; font-weight: 700 !important; padding: 12px 20px !important; border-radius: 12px !important; text-decoration: none !important; box-shadow: 0 4px 14px rgba(220,38,38,0.4) !important; font-size: 13px !important; transition: all 0.2s !important;" onmouseover="this.style.background='#b91c1c';" onmouseout="this.style.background='#dc2626';">🚀 点击进入在线客服系统（即时响应）</a>
+        </div>
+
+        <div style="text-align: center !important; margin-top: 14px !important;">
+            <button onclick="document.body.style.setProperty('overflow','auto','important'); this.closest('#dw_absolute_small_popup').remove();" style="background: none !important; border: none !important; color: #64748b !important; text-decoration: underline !important; font-size: 11px !important; cursor: pointer !important; padding: 4px !important; transition: color 0.2s;" onmouseover="this.style.color='#cbd5e1';" onmouseout="this.style.color='#64748b';">暂不需要，先浏览网页</button>
         </div>
     </div>
+</div>
 
-    <!-- 底部版权 -->
-    <footer class="bg-gray-900 text-gray-400 py-12 mt-20 border-t border-gray-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs space-y-3">
-            <p>© 2026 到位速递 (DaoWei Express) 版权所有. 加拿大与美国全境跨境物流、清关与同城转运专家。</p>
-            <p class="text-gray-500">核心服务区域：蒙特利尔、多伦多、温哥华 ⇄ 纽约、洛杉矶、芝加哥等北美核心城市与边境口岸。</p>
-        </div>
-    </footer>
-
-    <!-- JavaScript 逻辑与客服联动 -->
-    <script>
-        const uscaGlobalCities = [
-            "蒙特利尔 (Montreal)", "南岸 Brossard", "多伦多 (Toronto)", "温哥华 (Vancouver)", "纽约 (New York)", 
-            "洛杉矶 (Los Angeles)", "芝加哥 (Chicago)", "西雅图 (Seattle)", "波士顿 (Boston)", "渥太华 (Ottawa)",
-            "中国北京", "中国上海", "中国广州", "法国巴黎", "英国伦敦"
-        ];
-
-        (function generate100kDaoWeiDatabase() {
-            const categories = ["同城快递", "留学生搬家", "国际转运", "商业B2B", "机场接送"];
-            const serviceTitles = [
-                "北美加美跨境清关与闪送服务",
-                "留学生跨国行李寄存与上门搬家",
-                "加美双向海运/空运拼箱专线",
-                "华人超市及生鲜商户同城冷链配送",
-                "宜家家具提货与专业组装上门",
-                "跨境电商一件代发与海外仓储配送",
-                "国际机场接送行李随车托运直达公寓",
-                "B2B商业急件及大宗货物加美专车直送"
-            ];
-
-            const safeImages = [
-                "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80", 
-                "https://images.unsplash.com/photo-1565793298595-6a879b1d9492?auto=format&fit=crop&w=600&q=80", 
-                "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=600&q=80", 
-                "https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&w=600&q=80", 
-                "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=600&q=80"  
-            ];
-
-            window.getTotalCount = () => 100000;
-            window.getServiceByIndex = function(i) {
-                const zone = uscaGlobalCities[i % uscaGlobalCities.length];
-                const cat = categories[i % categories.length];
-                const titleBase = serviceTitles[i % serviceTitles.length];
-                return {
-                    id: i + 1,
-                    title: `[到位速递] ${titleBase} #${i + 1}`,
-                    zone: zone,
-                    category: cat,
-                    price: 25 + (i * 13) % 250,
-                    rating: parseFloat((4.80 + (i % 20) * 0.01).toFixed(2)),
-                    image: safeImages[i % safeImages.length],
-                    description: `北美网点：${zone}。到位速递为您提供标准的${cat}服务，配备中英法三语清关与调度专员，全天候保障安全准时达。`
-                };
-            };
-        })();
-
-        let currentPage = 1;
-        const pageSize = 200; 
-        let currentRotationIndex = 0;
-        let countdownTimer = 10;
-        let timerInterval = null;
-
-        function initWebsite() {
-            initZoneDropdown();
-            renderPaginatedServices();
-            startRotationEngine();
-            renderButtons();
-            generateBatchRows();
-        }
-
-        function initZoneDropdown() {
-            const select = document.getElementById('filter-zone');
-            select.innerHTML = '<option value="">全球网点及加美全境</option>';
-            uscaGlobalCities.forEach(z => {
-                select.innerHTML += `<option value="${z}">${z}</option>`;
-            });
-        }
-
-        function renderPaginatedServices() {
-            const totalCount = window.getTotalCount();
-            const selectedZone = document.getElementById('filter-zone').value;
-            const selectedCat = document.getElementById('filter-category').value;
-
-            let filteredIndices = [];
-            for (let i = 0; i < totalCount; i++) {
-                const zoneName = uscaGlobalCities[i % uscaGlobalCities.length];
-                const catsList = ["同城快递", "留学生搬家", "国际转运", "商业B2B", "机场接送"];
-                const currentC = catsList[i % catsList.length];
-
-                if ((!selectedZone || zoneName.includes(selectedZone)) && (!selectedCat || currentC === selectedCat)) {
-                    filteredIndices.push(i);
-                }
-            }
-
-            const totalFiltered = filteredIndices.length;
-            const totalPages = Math.ceil(totalFiltered / pageSize) || 1;
-            if (currentPage > totalPages) currentPage = 1;
-
-            const startIndex = (currentPage - 1) * pageSize;
-            const endIndex = Math.min(startIndex + pageSize, totalFiltered);
-            
-            const currentList = [];
-            for (let i = startIndex; i < endIndex; i++) {
-                currentList.push(window.getServiceByIndex(filteredIndices[i]));
-            }
-
-            document.getElementById('service-count').textContent = totalFiltered;
-            document.getElementById('total-pages-label').textContent = totalPages;
-            
-            renderServicesGrid(currentList);
-            renderPaginationControls(totalPages);
-        }
-
-        function renderServicesGrid(list) {
-            const grid = document.getElementById('services-grid');
-            if (list.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-16 text-center text-gray-400"><i class="fa-solid fa-box-open text-4xl mb-3"></i><p>未找到符合条件的加美跨境路线与网点。</p></div>`;
-                return;
-            }
-
-            grid.innerHTML = list.map(s => `
-                <div onclick="openServiceModal(${s.id})" class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group flex flex-col">
-                    <div class="relative h-48 overflow-hidden bg-gray-100">
-                        <img src="${s.image}" alt="${s.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-gray-900 text-xs font-bold px-2.5 py-1 rounded-full shadow">${s.zone}</span>
-                        <span class="absolute top-3 right-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow"><i class="fa-solid fa-star mr-1 text-[10px]"></i>${s.rating}</span>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                            <div class="text-xs font-bold text-orange-600 mb-1 uppercase tracking-wider"><i class="fa-solid fa-tag mr-1"></i>${s.category}</div>
-                            <h3 class="font-bold text-gray-900 line-clamp-1 mb-2 group-hover:text-orange-600 transition">${s.title}</h3>
-                            <p class="text-xs text-gray-500 line-clamp-2 mb-4">${s.description}</p>
-                        </div>
-                        <div class="flex items-center justify-between pt-3 border-t border-gray-100">
-                            <div>
-                                <span class="text-lg font-black text-orange-600">$${s.price}</span>
-                                <span class="text-xs text-gray-400"> USD 起</span>
-                            </div>
-                            <span class="text-xs bg-orange-50 text-orange-600 px-2.5 py-1 rounded-lg font-semibold group-hover:bg-orange-600 group-hover:text-white transition">立即预约</span>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderPaginationControls(totalPages) {
-            const container = document.getElementById('pagination-container');
-            if (totalPages <= 1) { container.innerHTML = ''; return; }
-
-            let html = `<button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed"' : ''} class="px-3.5 py-2 bg-white border rounded-xl text-xs font-medium hover:bg-gray-50 cursor-pointer">上一页</button>`;
-            
-            let startPage = Math.max(1, currentPage - 3);
-            let endPage = Math.min(totalPages, startPage + 6);
-
-            if (startPage > 1) {
-                html += `<button onclick="goToPage(1)" class="px-3 py-2 bg-white border rounded-xl text-xs font-medium hover:bg-gray-50 cursor-pointer">1</button>`;
-                if (startPage > 2) html += `<span class="px-2 text-gray-400">...</span>`;
-            }
-
-            for (let i = startPage; i <= endPage; i++) {
-                html += `<button onclick="goToPage(${i})" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${currentPage === i ? 'bg-orange-600 text-white shadow-md' : 'bg-white border hover:bg-gray-50'}">${i}</button>`;
-            }
-
-            if (endPage < totalPages) {
-                if (endPage < totalPages - 1) html += `<span class="px-2 text-gray-400">...</span>`;
-                html += `<button onclick="goToPage(${totalPages})" class="px-3.5 py-2 bg-white border rounded-xl text-xs font-medium hover:bg-gray-50 cursor-pointer">${totalPages}</button>`;
-            }
-
-            html += `<button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed"' : ''} class="px-3.5 py-2 bg-white border rounded-xl text-xs font-medium hover:bg-gray-50 cursor-pointer">下一页</button>`;
-            container.innerHTML = html;
-        }
-
-        function changePage(page) {
-            currentPage = page;
-            renderPaginatedServices();
-            window.scrollTo({ top: 500, behavior: 'smooth' });
-        }
-
-        function goToPage(page) {
-            currentPage = page;
-            renderPaginatedServices();
-            window.scrollTo({ top: 500, behavior: 'smooth' });
-        }
-
-        function filterServices() {
-            currentPage = 1;
-            renderPaginatedServices();
-        }
-
-        function openServiceModal(id) {
-            const service = window.getServiceByIndex(id - 1);
-            document.getElementById('modal-title').textContent = service.title;
-            document.getElementById('modal-category').textContent = service.category;
-            document.getElementById('modal-desc').textContent = service.description;
-            document.getElementById('modal-price').textContent = `$${service.price}.00 USD 起`;
-            document.getElementById('service-modal').classList.remove('hidden');
-        }
-
-        function openEstimatorModal() {
-            document.getElementById('estimator-modal').classList.remove('hidden');
-            calculateCost();
-        }
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
-        }
-
-        function triggerBookingSuccess() {
-            closeModal('service-modal');
-            const confirmed = confirm('预约成功！到位速递加美跨境调度中心已收到您的专线请求，中英法三语专员将在15分钟内与您联系。\n\n点击“确定”立即转入在线客服直接沟通！');
-            if (confirmed) {
-                window.open('https://tawk.to/chat/61d24aa080b2296cfdd4bcf7/1foen70rk', '_blank');
+<script>
+    (function() {
+        function dw_launch_popup() {
+            var mask = document.getElementById("dw_absolute_small_popup");
+            var body = document.getElementById("dw_small_box_body");
+            if (mask && body) {
+                mask.style.setProperty('display','flex','important');
+                setTimeout(function() {
+                    body.style.transform = "scale(1)";
+                    body.style.opacity = "1";
+                }, 50);
+                document.body.style.setProperty('overflow','hidden','important');
             }
         }
-
-        function simulateTracking() {
-            const val = document.getElementById('quick-track-input').value.trim();
-            if (!val) {
-                alert('请输入有效的加美运单号。');
-                return;
+        setTimeout(function() {
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", dw_launch_popup);
+            } else {
+                dw_launch_popup();
             }
-            alert(`运单号 [${val}] 查询成功：当前已顺利通过美加边境海关查验，派送中！`);
-        }
-
-        function calculateCost() {
-            const weight = parseFloat(document.getElementById('calc-weight').value) || 5;
-            const type = document.getElementById('calc-type').value;
-            let base = 25;
-            if (type === 'moving') base = 55;
-            if (type === 'air') base = 75;
-            if (type === 'b2b') base = 120;
-
-            const total = base + (weight * 2.8);
-            document.getElementById('calc-result').textContent = `$${total.toFixed(2)} USD`;
-        }
-
-        function startRotationEngine() {
-            if (timerInterval) clearInterval(timerInterval);
-            updateHeroContent();
-            countdownTimer = 10;
-
-            timerInterval = setInterval(() => {
-                countdownTimer--;
-                document.getElementById('ticker-countdown').textContent = countdownTimer + 's';
-                if (countdownTimer <= 0) {
-                    currentRotationIndex = (currentRotationIndex + 1) % 5000;
-                    updateHeroContent();
-                    countdownTimer = 10;
-                }
-            }, 1000);
-        }
-
-        function updateHeroContent() {
-            const currentItem = window.getServiceByIndex(currentRotationIndex);
-            document.getElementById('ticker-route').textContent = `${currentItem.zone} - ${currentItem.category}`;
-            document.getElementById('hero-bg-img').src = currentItem.image;
-            document.getElementById('hero-title').textContent = `加美跨境物流专线：${currentItem.zone}`;
-            document.getElementById('hero-desc').textContent = currentItem.description;
-        }
-
-        function renderButtons() {
-            const grid = document.getElementById('buttons-grid');
-            if (!grid) return;
-            let html = '';
-            for (let i = 1; i <= 3299; i++) {
-                let cityShort = uscaGlobalCities[(i - 1) % uscaGlobalCities.length].split(' ')[0];
-                html += `<a href="${i}.html" class="btn-item" target="_blank" title="${cityShort} 分站 ${i}">${i}.${cityShort}</a>`;
-            }
-            grid.innerHTML = html;
-        }
-
-        function filterButtons() {
-            const keyword = document.getElementById('btn-search').value.toLowerCase().trim();
-            const buttons = document.getElementById('buttons-grid').getElementsByClassName('btn-item');
-                
-            for (let i = 0; i < buttons.length; i++) {
-                const text = buttons[i].textContent.toLowerCase();
-                if (text.includes(keyword)) {
-                    buttons[i].style.display = 'flex';
-                } else {
-                    buttons[i].style.display = 'none';
-                }
-            }
-        }
-
-        const truckTypesList = ["53尺加美海关监管卡", "26尺尾板厢式货车", "48尺标箱冷藏卡", "跨境航空宽体货机"];
-        const statusList = ["🟢 美加边境清关顺利", "🔵 北美干线对开中", "🟡 海关查验整备中", "🟢 顺利抵达转运中心"];
-
-        function generateBatchRows() {
-            const container = document.getElementById('board-rows');
-            if (!container) return;
-            let html = '';
-            for(let i = 1; i <= 5; i++) {
-                let origin = uscaGlobalCities[Math.floor(Math.random() * uscaGlobalCities.length)].split(' ')[0];
-                let dest = uscaGlobalCities[Math.floor(Math.random() * uscaGlobalCities.length)].split(' ')[0];
-                let truckId = `USCA-${Math.floor(Math.random() * 89999) + 10000}`;
-                let truck = truckTypesList[Math.floor(Math.random() * truckTypesList.length)];
-                let status = statusList[Math.floor(Math.random() * statusList.length)];
-                html += `
-                    <div class="train-row">
-                        <div class="truck-id">${truckId}</div>
-                        <div class="route-path">${origin} ⇄ ${dest}</div>
-                        <div><span class="freq-tag">加美每日班次</span></div>
-                        <div style="font-size:12px; color:#cbd5e1;">2026跨境专线</div>
-                        <div style="font-size:11px; color:#94a3b8;">${truck}</div>
-                        <div class="status-running">${status}</div>
-                    </div>
-                `;
-            }
-            container.innerHTML = html;
-        }
-
-        window.onload = initWebsite;
-    </script>
-
-    <!-- Tawk.to 在线客服系统全局挂载脚本 -->
-    <script type="text/javascript">
-        var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-        (function(){
-        var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-        s1.async=true;
-        s1.src='https://embed.tawk.to/61d24aa080b2296cfdd4bcf7/1foen70rk';
-        s1.charset='UTF-8';
-        s1.setAttribute('crossorigin','*');
-        s0.parentNode.insertBefore(s1,getSun=function(){return s0});
-        })();
-    </script>
-</body>
-</html>
+        }, 600);
+    })();
+</script>
